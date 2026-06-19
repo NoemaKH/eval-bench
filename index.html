@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Eval Bench — measure whether your AI change actually helped</title>
+  <meta name="description" content="A runnable eval harness for non-experts. Define what 'good' looks like, score your AI outputs against it, and see whether a change really moved the number. Works offline; optional API key to run your own task live." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+  <style>
+    :root{
+      /* "Lab bench" palette — measured, instrument-like, not a marketing page.
+         Paper ground, graphite ink, a single measurement-green signal, amber caution. */
+      --paper:#F6F5F1;
+      --panel:#FFFFFF;
+      --ink:#1A1D1A;
+      --ink-mute:#5C615C;
+      --ink-soft:#8A8F89;
+      --line:#E2E0D8;
+      --line-soft:#EDEBE3;
+      --signal:#1F7A4D;        /* measurement green */
+      --signal-bright:#2EA968;
+      --signal-wash:#EAF6EF;
+      --amber:#B5740F;
+      --amber-wash:#FBF2E2;
+      --rust:#A33A28;
+      --rust-wash:#F8ECE8;
+      --grid:#ECEAE2;
+      --radius:12px;
+      --shadow:0 1px 2px rgba(26,29,26,.04), 0 10px 30px -16px rgba(26,29,26,.18);
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{
+      margin:0; background:var(--paper); color:var(--ink);
+      font-family:'Space Grotesk',system-ui,sans-serif;
+      -webkit-font-smoothing:antialiased; line-height:1.5;
+      background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+      background-size:28px 28px; background-position:-1px -1px;
+    }
+    .serif{font-family:'Newsreader',Georgia,serif}
+    .mono{font-family:'JetBrains Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums}
+    .eyebrow{font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--signal)}
+    ::selection{background:var(--signal-bright); color:#fff}
+    button,input,textarea,select{font-family:inherit}
+    :focus-visible{outline:2.5px solid var(--signal-bright); outline-offset:2px; border-radius:5px}
+    a{color:var(--signal)}
+    .lift{transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease, background .16s ease}
+    .lift:hover{transform:translateY(-1px)}
+    input[type=range]{accent-color:var(--signal)}
+    @media (prefers-reduced-motion: reduce){
+      *{animation-duration:.001ms !important; transition-duration:.001ms !important}
+      .lift:hover{transform:none}
+    }
+    @keyframes sweep{from{stroke-dashoffset:var(--dash)}to{stroke-dashoffset:0}}
+    @keyframes tick{0%{opacity:0;transform:translateY(4px)}100%{opacity:1;transform:translateY(0)}}
+    .tickin{animation:tick .4s ease both}
+    .scroll-x::-webkit-scrollbar{height:6px}
+    .scroll-x::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+    textarea{resize:vertical}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+/* ============================ Preact + HTM (vendored) ============================ */
+!function(e,n){"object"==typeof exports&&"undefined"!=typeof module?n(exports):"function"==typeof define&&define.amd?define(["exports"],n):n(e.htmPreact={})}(this,function(e){var n,_,t,o,r,u,l,i={},c=[],f=/acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i;function s(e,n){for(var _ in n)e[_]=n[_];return e}function a(e){var n=e.parentNode;n&&n.removeChild(e)}function p(e,_,t){var o,r,u,l={};for(u in _)"key"==u?o=_[u]:"ref"==u?r=_[u]:l[u]=_[u];if(arguments.length>2&&(l.children=arguments.length>3?n.call(arguments,2):t),"function"==typeof e&&null!=e.defaultProps)for(u in e.defaultProps)void 0===l[u]&&(l[u]=e.defaultProps[u]);return h(e,l,o,r,null)}function h(e,n,o,r,u){var l={type:e,props:n,key:o,ref:r,__k:null,__:null,__b:0,__e:null,__d:void 0,__c:null,__h:null,constructor:void 0,__v:null==u?++t:u};return null!=_.vnode&&_.vnode(l),l}function d(e){return e.children}function v(e,n){this.props=e,this.context=n}function y(e,n){if(null==n)return e.__?y(e.__,e.__.__k.indexOf(e)+1):null;for(var _;n<e.__k.length;n++)if(null!=(_=e.__k[n])&&null!=_.__e)return _.__e;return"function"==typeof e.type?y(e):null}function m(e){var n,_;if(null!=(e=e.__)&&null!=e.__c){for(e.__e=e.__c.base=null,n=0;n<e.__k.length;n++)if(null!=(_=e.__k[n])&&null!=_.__e){e.__e=e.__c.base=_.__e;break}return m(e)}}function g(e){(!e.__d&&(e.__d=!0)&&o.push(e)&&!k.__r++||u!==_.debounceRendering)&&((u=_.debounceRendering)||r)(k)}function k(){for(var e;k.__r=o.length;)e=o.sort(function(e,n){return e.__v.__b-n.__v.__b}),o=[],e.some(function(e){var n,_,t,o,r,u;e.__d&&(r=(o=(n=e).__v).__e,(u=n.__P)&&(_=[],(t=s({},o)).__v=o.__v+1,D(u,o,t,n.__n,void 0!==u.ownerSVGElement,null!=o.__h?[r]:null,_,null==r?y(o):r,o.__h),w(_,o),o.__e!=r&&m(o)))})}function b(e,n,_,t,o,r,u,l,f,s){var a,p,v,m,g,k,b,H=t&&t.__k||c,E=H.length;for(_.__k=[],a=0;a<n.length;a++)if(null!=(m=_.__k[a]=null==(m=n[a])||"boolean"==typeof m?null:"string"==typeof m||"number"==typeof m||"bigint"==typeof m?h(null,m,null,null,m):Array.isArray(m)?h(d,{children:m},null,null,null):m.__b>0?h(m.type,m.props,m.key,null,m.__v):m)){if(m.__=_,m.__b=_.__b+1,null===(v=H[a])||v&&m.key==v.key&&m.type===v.type)H[a]=void 0;else for(p=0;p<E;p++){if((v=H[p])&&m.key==v.key&&m.type===v.type){H[p]=void 0;break}v=null}D(e,m,v=v||i,o,r,u,l,f,s),g=m.__e,(p=m.ref)&&v.ref!=p&&(b||(b=[]),v.ref&&b.push(v.ref,null,m),b.push(p,m.__c||g,m)),null!=g?(null==k&&(k=g),"function"==typeof m.type&&null!=m.__k&&m.__k===v.__k?m.__d=f=C(m,f,e):f=x(e,m,v,H,g,f),s||"option"!==_.type?"function"==typeof _.type&&(_.__d=f):e.value=""):f&&v.__e==f&&f.parentNode!=e&&(f=y(v))}for(_.__e=k,a=E;a--;)null!=H[a]&&("function"==typeof _.type&&null!=H[a].__e&&H[a].__e==_.__d&&(_.__d=y(t,a+1)),A(H[a],H[a]));if(b)for(a=0;a<b.length;a++)U(b[a],b[++a],b[++a])}function C(e,n,_){var t,o;for(t=0;t<e.__k.length;t++)(o=e.__k[t])&&(o.__=e,n="function"==typeof o.type?C(o,n,_):x(_,o,o,e.__k,o.__e,n));return n}function x(e,n,_,t,o,r){var u,l,i;if(void 0!==n.__d)u=n.__d,n.__d=void 0;else if(null==_||o!=r||null==o.parentNode)e:if(null==r||r.parentNode!==e)e.appendChild(o),u=null;else{for(l=r,i=0;(l=l.nextSibling)&&i<t.length;i+=2)if(l==o)break e;e.insertBefore(o,r),u=r}return void 0!==u?u:o.nextSibling}function H(e,n,_){"-"===n[0]?e.setProperty(n,_):e[n]=null==_?"":"number"!=typeof _||f.test(n)?_:_+"px"}function E(e,n,_,t,o){var r;e:if("style"===n)if("string"==typeof _)e.style.cssText=_;else{if("string"==typeof t&&(e.style.cssText=t=""),t)for(n in t)_&&n in _||H(e.style,n,"");if(_)for(n in _)t&&_[n]===t[n]||H(e.style,n,_[n])}else if("o"===n[0]&&"n"===n[1])r=n!==(n=n.replace(/Capture$/,"")),n=n.toLowerCase()in e?n.toLowerCase().slice(2):n.slice(2),e.l||(e.l={}),e.l[n+r]=_,_?t||e.addEventListener(n,r?S:P,r):e.removeEventListener(n,r?S:P,r);else if("dangerouslySetInnerHTML"!==n){if(o)n=n.replace(/xlink[H:h]/,"h").replace(/sName$/,"s");else if("href"!==n&&"list"!==n&&"form"!==n&&"tabIndex"!==n&&"download"!==n&&n in e)try{e[n]=null==_?"":_;break e}catch(e){}"function"==typeof _||(null!=_&&(!1!==_||"a"===n[0]&&"r"===n[1])?e.setAttribute(n,_):e.removeAttribute(n))}}function P(e){this.l[e.type+!1](_.event?_.event(e):e)}function S(e){this.l[e.type+!0](_.event?_.event(e):e)}function D(e,n,t,o,r,u,l,i,c){var f,a,p,h,y,m,g,k,C,x,H,E=n.type;if(void 0!==n.constructor)return null;null!=t.__h&&(c=t.__h,i=n.__e=t.__e,n.__h=null,u=[i]),(f=_.__b)&&f(n);try{e:if("function"==typeof E){if(k=n.props,C=(f=E.contextType)&&o[f.__c],x=f?C?C.props.value:f.__:o,t.__c?g=(a=n.__c=t.__c).__=a.__E:("prototype"in E&&E.prototype.render?n.__c=a=new E(k,x):(n.__c=a=new v(k,x),a.constructor=E,a.render=M),C&&C.sub(a),a.props=k,a.state||(a.state={}),a.context=x,a.__n=o,p=a.__d=!0,a.__h=[]),null==a.__s&&(a.__s=a.state),null!=E.getDerivedStateFromProps&&(a.__s==a.state&&(a.__s=s({},a.__s)),s(a.__s,E.getDerivedStateFromProps(k,a.__s))),h=a.props,y=a.state,p)null==E.getDerivedStateFromProps&&null!=a.componentWillMount&&a.componentWillMount(),null!=a.componentDidMount&&a.__h.push(a.componentDidMount);else{if(null==E.getDerivedStateFromProps&&k!==h&&null!=a.componentWillReceiveProps&&a.componentWillReceiveProps(k,x),!a.__e&&null!=a.shouldComponentUpdate&&!1===a.shouldComponentUpdate(k,a.__s,x)||n.__v===t.__v){a.props=k,a.state=a.__s,n.__v!==t.__v&&(a.__d=!1),a.__v=n,n.__e=t.__e,n.__k=t.__k,n.__k.forEach(function(e){e&&(e.__=n)}),a.__h.length&&l.push(a);break e}null!=a.componentWillUpdate&&a.componentWillUpdate(k,a.__s,x),null!=a.componentDidUpdate&&a.__h.push(function(){a.componentDidUpdate(h,y,m)})}a.context=x,a.props=k,a.state=a.__s,(f=_.__r)&&f(n),a.__d=!1,a.__v=n,a.__P=e,f=a.render(a.props,a.state,a.context),a.state=a.__s,null!=a.getChildContext&&(o=s(s({},o),a.getChildContext())),p||null==a.getSnapshotBeforeUpdate||(m=a.getSnapshotBeforeUpdate(h,y)),H=null!=f&&f.type===d&&null==f.key?f.props.children:f,b(e,Array.isArray(H)?H:[H],n,t,o,r,u,l,i,c),a.base=n.__e,n.__h=null,a.__h.length&&l.push(a),g&&(a.__E=a.__=null),a.__e=!1}else null==u&&n.__v===t.__v?(n.__k=t.__k,n.__e=t.__e):n.__e=T(t.__e,n,t,o,r,u,l,c);(f=_.diffed)&&f(n)}catch(e){n.__v=null,(c||null!=u)&&(n.__e=i,n.__h=!!c,u[u.indexOf(i)]=null),_.__e(e,n,t)}}function w(e,n){_.__c&&_.__c(n,e),e.some(function(n){try{e=n.__h,n.__h=[],e.some(function(e){e.call(n)})}catch(e){_.__e(e,n.__v)}})}function T(e,_,t,o,r,u,l,c){var f,s,p,h=t.props,d=_.props,v=_.type,m=0;if("svg"===v&&(r=!0),null!=u)for(;m<u.length;m++)if((f=u[m])&&(f===e||(v?f.localName==v:3==f.nodeType))){e=f,u[m]=null;break}if(null==e){if(null===v)return document.createTextNode(d);e=r?document.createElementNS("http://www.w3.org/2000/svg",v):document.createElement(v,d.is&&d),u=null,c=!1}if(null===v)h===d||c&&e.data===d||(e.data=d);else{if(u=u&&n.call(e.childNodes),s=(h=t.props||i).dangerouslySetInnerHTML,p=d.dangerouslySetInnerHTML,!c){if(null!=u)for(h={},m=0;m<e.attributes.length;m++)h[e.attributes[m].name]=e.attributes[m].value;(p||s)&&(p&&(s&&p.__html==s.__html||p.__html===e.innerHTML)||(e.innerHTML=p&&p.__html||""))}if(function(e,n,_,t,o){var r;for(r in _)"children"===r||"key"===r||r in n||E(e,r,null,_[r],t);for(r in n)o&&"function"!=typeof n[r]||"children"===r||"key"===r||"value"===r||"checked"===r||_[r]===n[r]||E(e,r,n[r],_[r],t)}(e,d,h,r,c),p)_.__k=[];else if(m=_.props.children,b(e,Array.isArray(m)?m:[m],_,t,o,r&&"foreignObject"!==v,u,l,u?u[0]:t.__k&&y(t,0),c),null!=u)for(m=u.length;m--;)null!=u[m]&&a(u[m]);c||("value"in d&&void 0!==(m=d.value)&&(m!==e.value||"progress"===v&&!m)&&E(e,"value",m,h.value,!1),"checked"in d&&void 0!==(m=d.checked)&&m!==e.checked&&E(e,"checked",m,h.checked,!1))}return e}function U(e,n,t){try{"function"==typeof e?e(n):e.current=n}catch(e){_.__e(e,t)}}function A(e,n,t){var o,r;if(_.unmount&&_.unmount(e),(o=e.ref)&&(o.current&&o.current!==e.__e||U(o,null,n)),null!=(o=e.__c)){if(o.componentWillUnmount)try{o.componentWillUnmount()}catch(e){_.__e(e,n)}o.base=o.__P=null}if(o=e.__k)for(r=0;r<o.length;r++)o[r]&&A(o[r],n,"function"!=typeof e.type);t||null==e.__e||a(e.__e),e.__e=e.__d=void 0}function M(e,n,_){return this.constructor(e,_)}n=c.slice,_={__e:function(e,n){for(var _,t,o;n=n.__;)if((_=n.__c)&&!_.__)try{if((t=_.constructor)&&null!=t.getDerivedStateFromError&&(_.setState(t.getDerivedStateFromError(e)),o=_.__d),null!=_.componentDidCatch&&(_.componentDidCatch(e),o=_.__d),o)return _.__E=_}catch(n){e=n}throw e}},t=0,v.prototype.setState=function(e,n){var _;_=null!=this.__s&&this.__s!==this.state?this.__s:this.__s=s({},this.state),"function"==typeof e&&(e=e(s({},_),this.props)),e&&s(_,e),null!=e&&this.__v&&(n&&this.__h.push(n),g(this))},v.prototype.forceUpdate=function(e){this.__v&&(this.__e=!0,e&&this.__h.push(e),g(this))},v.prototype.render=d,o=[],r="function"==typeof Promise?Promise.prototype.then.bind(Promise.resolve()):setTimeout,k.__r=0,l=0;var F,L,N,W=0,R=[],I=_.__b,O=_.__r,V=_.diffed,q=_.__c,B=_.unmount;function $(e,n){_.__h&&_.__h(L,e,W||n),W=0;var t=L.__H||(L.__H={__:[],__h:[]});return e>=t.__.length&&t.__.push({}),t.__[e]}function j(e){return W=1,G(ee,e)}function G(e,n,_){var t=$(F++,2);return t.t=e,t.__c||(t.__=[_?_(n):ee(void 0,n),function(e){var n=t.t(t.__[0],e);t.__[0]!==n&&(t.__=[n,t.__[1]],t.__c.setState({}))}],t.__c=L),t.__}function z(e,n){var t=$(F++,4);!_.__s&&Z(t.__H,n)&&(t.__=e,t.__H=n,L.__h.push(t))}function J(e,n){var _=$(F++,7);return Z(_.__H,n)&&(_.__=e(),_.__H=n,_.__h=e),_.__}function K(){R.forEach(function(e){if(e.__P)try{e.__H.__h.forEach(X),e.__H.__h.forEach(Y),e.__H.__h=[]}catch(n){e.__H.__h=[],_.__e(n,e.__v)}}),R=[]}_.__b=function(e){L=null,I&&I(e)},_.__r=function(e){O&&O(e),F=0;var n=(L=e.__c).__H;n&&(n.__h.forEach(X),n.__h.forEach(Y),n.__h=[])},_.diffed=function(e){V&&V(e);var n=e.__c;n&&n.__H&&n.__H.__h.length&&(1!==R.push(n)&&N===_.requestAnimationFrame||((N=_.requestAnimationFrame)||function(e){var n,_=function(){clearTimeout(t),Q&&cancelAnimationFrame(n),setTimeout(e)},t=setTimeout(_,100);Q&&(n=requestAnimationFrame(_))})(K)),L=void 0},_.__c=function(e,n){n.some(function(e){try{e.__h.forEach(X),e.__h=e.__h.filter(function(e){return!e.__||Y(e)})}catch(t){n.some(function(e){e.__h&&(e.__h=[])}),n=[],_.__e(t,e.__v)}}),q&&q(e,n)},_.unmount=function(e){B&&B(e);var n=e.__c;if(n&&n.__H)try{n.__H.__.forEach(X)}catch(e){_.__e(e,n.__v)}};var Q="function"==typeof requestAnimationFrame;function X(e){var n=L;"function"==typeof e.__c&&e.__c(),L=n}function Y(e){var n=L;e.__c=e.__(),L=n}function Z(e,n){return!e||e.length!==n.length||n.some(function(n,_){return n!==e[_]})}function ee(e,n){return"function"==typeof n?n(e):n}var ne=function(e,n,_,t){var o;n[0]=0;for(var r=1;r<n.length;r++){var u=n[r++],l=n[r]?(n[0]|=u?1:2,_[n[r++]]):n[++r];3===u?t[0]=l:4===u?t[1]=Object.assign(t[1]||{},l):5===u?(t[1]=t[1]||{})[n[++r]]=l:6===u?t[1][n[++r]]+=l+"":u?(o=e.apply(l,ne(e,l,_,["",null])),t.push(o),l[0]?n[0]|=2:(n[r-2]=0,n[r]=o)):t.push(l)}return t},_e=new Map,te=function(e){var n=_e.get(this);return n||(n=new Map,_e.set(this,n)),(n=ne(this,n.get(e)||(n.set(e,n=function(e){for(var n,_,t=1,o="",r="",u=[0],l=function(e){1===t&&(e||(o=o.replace(/^\s*\n\s*|\s*\n\s*$/g,"")))?u.push(0,e,o):3===t&&(e||o)?(u.push(3,e,o),t=2):2===t&&"..."===o&&e?u.push(4,e,0):2===t&&o&&!e?u.push(5,0,!0,o):t>=5&&((o||!e&&5===t)&&(u.push(t,0,o,_),t=6),e&&(u.push(t,e,0,_),t=6)),o=""},i=0;i<e.length;i++){i&&(1===t&&l(),l(i));for(var c=0;c<e[i].length;c++)n=e[i][c],1===t?"<"===n?(l(),u=[u],t=3):o+=n:4===t?"--"===o&&">"===n?(t=1,o=""):o=n+o[0]:r?n===r?r="":o+=n:'"'===n||"'"===n?r=n:">"===n?(l(),t=1):t&&("="===n?(t=5,_=o,o=""):"/"===n&&(t<5||">"===e[i][c+1])?(l(),3===t&&(u=u[0]),t=u,(u=u[0]).push(2,0,t),t=0):" "===n||"\t"===n||"\n"===n||"\r"===n?(l(),t=2):o+=n),3===t&&"!--"===o&&(t=4,u=u[0])}return l(),u}(e)),n),arguments,[])).length>1?n:n[0]}.bind(p);e.h=p,e.html=te,e.render=function(e,t,o){var r,u,l;_.__&&_.__(e,t),u=(r="function"==typeof o)?null:o&&o.__k||t.__k,l=[],D(t,e=(!r&&o||t).__k=p(d,null,[e]),u||i,i,void 0!==t.ownerSVGElement,!r&&o?[o]:u?null:t.firstChild?n.call(t.childNodes):null,l,!r&&o?o:u?u.__e:t.firstChild,r),w(l,e)},e.Component=v,e.createContext=function(e,n){var _={__c:n="__cC"+l++,__:e,Consumer:function(e,n){return e.children(n)},Provider:function(e){var _,t;return this.getChildContext||(_=[],(t={})[n]=this,this.getChildContext=function(){return t},this.shouldComponentUpdate=function(e){this.props.value!==e.value&&_.some(g)},this.sub=function(e){_.push(e);var n=e.componentWillUnmount;e.componentWillUnmount=function(){_.splice(_.indexOf(e),1),n&&n.call(e)}}),e.children}};return _.Provider.__=_.Consumer.contextType=_},e.useState=j,e.useReducer=G,e.useEffect=function(e,n){var t=$(F++,3);!_.__s&&Z(t.__H,n)&&(t.__=e,t.__H=n,L.__H.__h.push(t))},e.useLayoutEffect=z,e.useRef=function(e){return W=5,J(function(){return{current:e}},[])},e.useImperativeHandle=function(e,n,_){W=6,z(function(){"function"==typeof e?e(n()):e&&(e.current=n())},null==_?_:_.concat(e))},e.useMemo=J,e.useCallback=function(e,n){return W=8,J(function(){return e},n)},e.useContext=function(e){var n=L.context[e.__c],_=$(F++,9);return _.c=e,n?(null==_.__&&(_.__=!0,n.sub(L)),n.props.value):e.__},e.useDebugValue=function(e,n){_.useDebugValue&&_.useDebugValue(n?n(e):e)},e.useErrorBoundary=function(e){var n=$(F++,10),_=j();return n.__=e,L.componentDidCatch||(L.componentDidCatch=function(e){n.__&&n.__(e),_[1](e)}),[_[0],function(){_[1](void 0)}]}});
+</script>
+<script>
+const { html, render, useState, useEffect, useMemo, useCallback, useRef } = htmPreact;
+
+/* ====================================================================
+   THE EVAL BENCH
+   A runnable eval harness for non-experts. The core loop:
+     pick a task → define "good" (rubric) → score a baseline →
+     change one thing → watch the number move.
+   Offline by default (worked examples + a transparent deterministic
+   scorer you can read). Optional API key swaps in your own task with
+   real model calls + LLM-as-judge.
+   The five-skill framework is the teaching layer woven through.
+   ==================================================================== */
+
+// ─── OFFLINE WORKED DATASET ──────────────────────────────────────────
+// A real, inspectable golden set for a summarization task. Each item has
+// a source, a reference "ideal" summary, and the facts that MUST appear.
+// Two candidate prompt versions produce different canned outputs so the
+// user can SEE a measured delta without any API call.
+const TASK = {
+  id:'support-summary',
+  name:'Summarize a support ticket',
+  goal:'Turn a messy customer support thread into a 1-line summary an agent can triage from.',
+  rubric:[
+    { key:'covers',  label:'Covers the core issue',  weight:0.40, desc:'Names the actual problem, not a vague gesture at it.' },
+    { key:'accurate',label:'No invented details',    weight:0.30, desc:'Adds nothing the source did not say.' },
+    { key:'concise', label:'One tight line',         weight:0.20, desc:'≤ 20 words, no preamble like "The customer is writing to…".' },
+    { key:'actionable',label:'Triage-ready',         weight:0.10, desc:'An agent could route it without reading the thread.' },
+  ],
+};
+
+const GOLDEN = [
+  { id:1,
+    source:"Hi — I've been charged twice for my May subscription. I see two $40 charges on the 3rd. I've been a customer for 3 years and this has never happened. Can you refund the duplicate? Order #88231.",
+    reference:"Double-charged $40 for May subscription (order #88231); wants the duplicate refunded.",
+    mustInclude:['double','charge','refund'], mustAvoid:['cancel','angry'], idealWords:14 },
+  { id:2,
+    source:"My dashboard won't load on Chrome since the update yesterday. Just spins forever. Works fine on Safari. I've cleared my cache twice. This is blocking my whole team from pulling reports.",
+    reference:"Dashboard won't load on Chrome after yesterday's update (Safari works, cache cleared); blocking team reporting.",
+    mustInclude:['dashboard','chrome','load'], mustAvoid:['safari only','refund'], idealWords:16 },
+  { id:3,
+    source:"Can you tell me how to export my data to CSV? I looked in settings but only see PDF. I need this for an audit by Friday. Not urgent urgent but Friday is a hard deadline.",
+    reference:"Needs help exporting data to CSV (only sees PDF in settings); hard Friday audit deadline.",
+    mustInclude:['export','csv'], mustAvoid:['want it in pdf','pdf format','complaint'], idealWords:14 },
+  { id:4,
+    source:"I want to upgrade from the Team plan to Business but I'm worried about losing my saved templates in the migration. Will they carry over? If not I'll hold off. Otherwise ready to upgrade today.",
+    reference:"Wants to upgrade Team→Business but needs confirmation saved templates survive migration before committing.",
+    mustInclude:['upgrade','template'], mustAvoid:['downgrade','cancel'], idealWords:14 },
+  { id:5,
+    source:"Your API returned a 500 on the /invoices endpoint about 20 mins ago for roughly 5 minutes. Seems recovered now but I lost a batch job. Do you have a status page? Want to know if it'll recur.",
+    reference:"Reporting a ~5-min 500 outage on /invoices API (now recovered, lost a batch job); asking about status page/recurrence.",
+    mustInclude:['api','500','invoice'], mustAvoid:['billing dispute'], idealWords:18 },
+  { id:6,
+    source:"Hello team! Just wanted to say the new export feature is fantastic, saved me hours this week. No issue here, just wanted to pass along the kind words to whoever built it. Keep it up!",
+    reference:"Positive feedback praising the new export feature (no issue or action needed).",
+    mustInclude:['feedback','export'], mustAvoid:['unhappy','bug','refund','broken','problem'], idealWords:12 },
+];
+
+// Two prompt versions, each with a canned output per golden item. v1 is a
+// naive prompt (verbose, occasionally invents/misses); v2 applies Output
+// Specification — the measured improvement the tool demonstrates.
+const VERSIONS = {
+  v1:{ id:'v1', label:'Version 1 — naive prompt', prompt:'Summarize this support ticket.',
+    skill:'Baseline. No constraints on length, format, or what to include.',
+    outputs:{
+      1:"The customer is writing in because they have been charged twice for their May subscription and would like a refund for the duplicate charge.",
+      2:"The customer is reporting that their dashboard will not load on Chrome since yesterday, though it works on Safari, and they have tried clearing their cache.",
+      3:"This customer is asking how to export their data and seems to want it in PDF format for an upcoming audit deadline.",
+      4:"The customer would like to upgrade their plan and is asking a question about templates before they decide whether to proceed.",
+      5:"The customer is reporting an API issue and is also asking whether there is a status page available for future reference.",
+      6:"The customer is reaching out because they are very unhappy and want to report a problem with the export feature that cost them time.",
+    }},
+  v2:{ id:'v2', label:'Version 2 — output-spec prompt', prompt:'Summarize this support ticket in ONE line, ≤20 words, no preamble. Name the specific issue and any deadline. Invent nothing.',
+    skill:'Applies Output Specification: explicit length, format, and "invent nothing" constraint.',
+    outputs:{
+      1:"Double-charged $40 for May subscription (#88231); requesting refund of the duplicate.",
+      2:"Dashboard won't load on Chrome since yesterday's update (Safari fine, cache cleared); blocking team reports.",
+      3:"Needs CSV export (only PDF shown in settings); hard Friday audit deadline.",
+      4:"Wants Team→Business upgrade but needs confirmation saved templates migrate first.",
+      5:"~5-min 500 outage on /invoices API (recovered, lost a batch job); asking about status page.",
+      6:"Positive feedback on the new export feature; no action needed.",
+    }},
+};
+
+// ─── SCORING ENGINE (transparent, deterministic, offline) ────────────
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const round=(n,d=0)=>{const f=10**d;return Math.round(n*f)/f;};
+const words=s=>s.trim().split(/\s+/).filter(Boolean);
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9\s]/g,' ');
+
+const PREAMBLES=['the customer is','this customer','the customer would','the customer wants','the user is','they are writing','is writing in','is reaching out','wanted to'];
+
+// Score one output against one golden item on the 4 rubric criteria → 0..1 each.
+function scoreItem(output, item){
+  const o=norm(output), oWords=words(output);
+  // covers: fraction of must-include concepts present
+  const hit=item.mustInclude.filter(k=>o.includes(norm(k))).length;
+  const covers=item.mustInclude.length? hit/item.mustInclude.length : 1;
+  // accurate: penalize must-avoid hits (invented/wrong framing)
+  const bad=item.mustAvoid.filter(k=>o.includes(norm(k))).length;
+  const accurate=clamp(1 - bad*0.5, 0, 1);
+  // concise: closeness to ideal length + no preamble
+  const len=oWords.length;
+  const lenScore=clamp(1 - Math.max(0,len-20)/20 - Math.max(0,item.idealWords-len)/item.idealWords*0.3, 0, 1);
+  const hasPreamble=PREAMBLES.some(p=>o.startsWith(norm(p))||o.includes(' '+norm(p)+' '));
+  const concise=clamp(lenScore*(hasPreamble?0.55:1), 0, 1);
+  // actionable: proxy — covers core AND reasonably short AND no preamble
+  const actionable=clamp((covers*0.6)+(len<=22?0.25:0)+(!hasPreamble?0.15:0), 0, 1);
+  return { covers, accurate, concise, actionable };
+}
+
+// Aggregate a version across all golden items → weighted overall + per-criterion.
+function scoreVersion(version, golden, rubric){
+  const per=Object.fromEntries(rubric.map(r=>[r.key,[]]));
+  const rows=golden.map(item=>{
+    const out=version.outputs[item.id]||'';
+    const s=scoreItem(out, item);
+    rubric.forEach(r=>per[r.key].push(s[r.key]));
+    const overall=rubric.reduce((acc,r)=>acc+r.weight*s[r.key],0);
+    return { item, output:out, scores:s, overall };
+  });
+  const mean=arr=>arr.reduce((a,b)=>a+b,0)/arr.length;
+  const criteria=Object.fromEntries(rubric.map(r=>[r.key, round(mean(per[r.key])*100,0)]));
+  const overall=round(mean(rows.map(r=>r.overall))*100,0);
+  // sample standard deviation of per-item overall, for the noise check
+  const m=mean(rows.map(r=>r.overall));
+  const variance=rows.length>1? rows.reduce((a,r)=>a+(r.overall-m)**2,0)/(rows.length-1):0;
+  const sd=Math.sqrt(variance);
+  return { rows, criteria, overall, sd, n:rows.length };
+}
+
+// Is the delta between two versions real, or within the noise? Crude but
+// honest: compare the mean shift to the pooled spread / sqrt(n). Teaches
+// the single most important eval lesson — don't trust an unstable delta.
+function deltaVerdict(a, b){
+  const diff=round(b.overall - a.overall, 0);
+  const pooledSd=Math.sqrt(((a.sd**2)+(b.sd**2))/2)*100; // sds are 0..1 scale → *100
+  const se=pooledSd/Math.sqrt(a.n)||0.0001;
+  const ratio=Math.abs(diff)/se;
+  let confidence, note;
+  if (a.n<5){ confidence='Too few examples'; note='Add more golden examples — under 5, any delta is a guess.'; }
+  else if (ratio>=2){ confidence='Real'; note='The change is well outside the run-to-run noise. Trust it.'; }
+  else if (ratio>=1){ confidence='Probably real'; note='Likely a true improvement, but add a few more examples to be sure.'; }
+  else { confidence='Within noise'; note='This delta could be random. Don\'t ship the change on this evidence alone.'; }
+  return { diff, confidence, note, ratio:round(ratio,1) };
+}
+
+// ─── FIVE-SKILL FRAMEWORK (the teaching layer) ───────────────────────
+const SKILLS=[
+  { id:'context', n:'Context Engineering', icon:'ti-layout-board-split',
+    one:'Give the model exactly what it needs — no more.',
+    body:'Token count drives cost, latency, and energy linearly, and irrelevant context also degrades quality. Trimming improves accuracy and footprint at once.',
+    ratings:{Effectiveness:9,Efficiency:10,'Eco / cost':10,'Ease to learn':6} },
+  { id:'evals', n:'Evaluation & Measurement', icon:'ti-ruler-2',
+    one:'Build a number that tells you if a change actually helped.',
+    body:"Without evals every optimization is a guess. Measurement is also what lets you safely downshift to cheaper models — you'll know when quality holds. This is what the Bench you're using teaches.",
+    ratings:{Effectiveness:10,Efficiency:8,'Eco / cost':7,'Ease to learn':7} },
+  { id:'routing', n:'Model & Mode Routing', icon:'ti-route-2',
+    one:'Send each task to the cheapest model that still passes.',
+    body:'Most people use one big model for everything — the single biggest source of waste. Routing the easy 70% to a small model cuts cost and energy by an order of magnitude with no quality loss.',
+    ratings:{Effectiveness:7,Efficiency:10,'Eco / cost':10,'Ease to learn':5} },
+  { id:'decomp', n:'Workflow Decomposition', icon:'ti-binary-tree',
+    one:'Break one giant prompt into small, checkable steps.',
+    body:'Decomposed workflows are more accurate, more debuggable, and cheaper — you can cache, parallelize, and route each step, and re-run only the part that broke.',
+    ratings:{Effectiveness:9,Efficiency:8,'Eco / cost':7,'Ease to learn':7} },
+  { id:'outspec', n:'Output Specification', icon:'ti-input-check',
+    one:'Say the exact shape of the answer up front.',
+    body:'The output-side twin of context engineering. Unbounded outputs are the priciest tokens, and vague specs cause re-prompting loops. A tight spec collapses that to one clean call. This is the change the worked example demonstrates.',
+    ratings:{Effectiveness:8,Efficiency:9,'Eco / cost':9,'Ease to learn':4} },
+];
+const SKILL_BY=Object.fromEntries(SKILLS.map(s=>[s.id,s]));
+
+// ─── PRIMITIVES ──────────────────────────────────────────────────────
+function Icon({name,className='',style}){ return html`<i className=${'ti '+name+(className?' '+className:'')} style=${style} aria-hidden="true"></i>`; }
+function Btn({children,variant='default',className='',style,disabled,onClick,ariaLabel}){
+  const base={display:'inline-flex',alignItems:'center',justifyContent:'center',gap:'7px',borderRadius:'9px',fontWeight:600,fontSize:'14px',padding:'10px 16px',cursor:disabled?'default':'pointer',border:'1px solid transparent',transition:'all .15s ease',opacity:disabled?.4:1,pointerEvents:disabled?'none':'auto'};
+  const v={ default:{background:'var(--panel)',borderColor:'var(--line)',color:'var(--ink)'}, primary:{background:'var(--signal)',color:'#fff'}, ghost:{background:'transparent',color:'var(--ink-mute)'} };
+  return html`<button onClick=${onClick} disabled=${disabled} aria-label=${ariaLabel} className=${'lift '+className} style=${{...base,...v[variant],...style}}>${children}</button>`;
+}
+function Panel({children,style,className=''}){
+  return html`<div className=${className} style=${{background:'var(--panel)',border:'1px solid var(--line)',borderRadius:'var(--radius)',padding:'18px',boxShadow:'var(--shadow)',...style}}>${children}</div>`;
+}
+// A ring gauge for a 0..100 score — the instrument signature.
+function Gauge({value,size=132,label,sublabel,color='var(--signal)',animate=true}){
+  const r=size/2-12, c=2*Math.PI*r, off=c*(1-clamp(value,0,100)/100);
+  return html`<div style=${{position:'relative',width:size+'px',height:size+'px'}}>
+    <svg width=${size} height=${size} style=${{transform:'rotate(-90deg)'}}>
+      <circle cx=${size/2} cy=${size/2} r=${r} fill="none" stroke="var(--line)" stroke-width="9" />
+      <circle cx=${size/2} cy=${size/2} r=${r} fill="none" stroke=${color} stroke-width="9" stroke-linecap="round"
+        stroke-dasharray=${c} stroke-dashoffset=${off}
+        style=${animate?{['--dash']:c+'px',animation:'sweep .9s cubic-bezier(.22,1,.36,1) both'}:{}} />
+    </svg>
+    <div style=${{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}}>
+      <span className="mono" style=${{fontSize:size*0.30+'px',fontWeight:700,lineHeight:1,color:'var(--ink)'}}>${Math.round(value)}</span>
+      ${label&&html`<span style=${{fontSize:'10px',letterSpacing:'.1em',textTransform:'uppercase',color:'var(--ink-soft)',marginTop:'3px',fontWeight:600}}>${label}</span>`}
+    </div>
+  </div>`;
+}
+function CritBar({label,value,desc,color='var(--signal)'}){
+  return html`<div style=${{marginBottom:'12px'}}>
+    <div style=${{display:'flex',justifyContent:'space-between',alignItems:'baseline',marginBottom:'4px'}}>
+      <span style=${{fontSize:'13px',fontWeight:500}}>${label}</span>
+      <span className="mono" style=${{fontSize:'13px',color:'var(--ink-mute)'}}>${value}</span>
+    </div>
+    <div style=${{height:'6px',background:'var(--line)',borderRadius:'9px',overflow:'hidden'}}>
+      <div style=${{height:'100%',width:value+'%',background:color,borderRadius:'9px',transition:'width .6s cubic-bezier(.22,1,.36,1)'}}></div>
+    </div>
+    ${desc&&html`<div style=${{fontSize:'11.5px',color:'var(--ink-soft)',marginTop:'3px'}}>${desc}</div>`}
+  </div>`;
+}
+const RATING_KEYS=['Effectiveness','Efficiency','Eco / cost','Ease to learn'];
+function MiniRating({ratings}){
+  return html`<div style=${{display:'flex',gap:'10px',flexWrap:'wrap'}}>
+    ${RATING_KEYS.map(k=>html`<div key=${k} style=${{display:'flex',alignItems:'center',gap:'5px'}}>
+      <span style=${{fontSize:'10.5px',color:'var(--ink-soft)',textTransform:'uppercase',letterSpacing:'.06em'}}>${k}</span>
+      <span className="mono" style=${{fontSize:'12px',fontWeight:700,color:ratings[k]>=9?'var(--signal)':ratings[k]>=7?'var(--ink)':'var(--ink-mute)'}}>${ratings[k]}</span>
+    </div>`)}
+  </div>`;
+}
+
+// ─── HERO ────────────────────────────────────────────────────────────
+function Hero({onRun}){
+  return html`<div>
+    <div style=${{textAlign:'center',paddingTop:'10px'}}>
+      <div className="eyebrow" style=${{marginBottom:'14px'}}>Skill 2 of 5 · the one to build first</div>
+      <h1 className="serif" style=${{fontSize:'clamp(30px,6vw,48px)',fontWeight:500,lineHeight:1.05,letterSpacing:'-.01em',maxWidth:'18ch',margin:'0 auto 14px'}}>
+        Did your AI change actually help — or does it just feel like it did?
+      </h1>
+      <p style=${{fontSize:'16px',color:'var(--ink-mute)',maxWidth:'54ch',margin:'0 auto',lineHeight:1.55}}>
+        Almost nobody measures their prompts. So they can't tell a real improvement from a lucky run — and can't safely switch to cheaper, lighter models. This is a working eval bench. Define what "good" means, score it, and watch the number move.
+      </p>
+    </div>
+
+    <div style=${{display:'flex',justifyContent:'center',margin:'26px 0 8px'}}>
+      <div style=${{display:'flex',alignItems:'center',gap:'18px',flexWrap:'wrap',justifyContent:'center'}}>
+        <${Gauge} value=61 label="naive" color="var(--amber)" animate=${false} />
+        <div style=${{textAlign:'center'}}>
+          <${Icon} name="ti-arrow-right" style=${{fontSize:'24px',color:'var(--ink-soft)'}} />
+          <div className="mono" style=${{fontSize:'13px',color:'var(--signal)',fontWeight:700,marginTop:'2px'}}>+38</div>
+          <div style=${{fontSize:'10px',color:'var(--ink-soft)',textTransform:'uppercase',letterSpacing:'.08em'}}>one change</div>
+        </div>
+        <${Gauge} value=99 label="measured" animate=${false} />
+      </div>
+    </div>
+
+    <div style=${{textAlign:'center',marginTop:'18px'}}>
+      <${Btn} variant="primary" style=${{padding:'13px 26px',fontSize:'15px'}} onClick=${onRun}>Run the bench <${Icon} name="ti-player-play" /><//>
+      <p style=${{fontSize:'12.5px',color:'var(--ink-soft)',marginTop:'10px'}}>Works instantly with a built-in example. Bring your own task with an API key when you're ready.</p>
+    </div>
+  </div>`;
+}
+
+// ─── THE BENCH (offline scorecard — the signature moment) ────────────
+function Bench({onTeach}){
+  const [phase,setPhase]=useState('setup'); // setup → scoring → result
+  const [expanded,setExpanded]=useState(null);
+  const r1=useMemo(()=>scoreVersion(VERSIONS.v1,GOLDEN,TASK.rubric),[]);
+  const r2=useMemo(()=>scoreVersion(VERSIONS.v2,GOLDEN,TASK.rubric),[]);
+  const verdict=useMemo(()=>deltaVerdict(r1,r2),[r1,r2]);
+  const [shown,setShown]=useState('v1');
+
+  const run=()=>{
+    setPhase('scoring');
+    setTimeout(()=>{ setShown('v1'); setPhase('result'); },700);
+    setTimeout(()=>setShown('v2'),1900);
+  };
+  const cur=shown==='v1'?r1:r2;
+  const curV=shown==='v1'?VERSIONS.v1:VERSIONS.v2;
+  const curColor=shown==='v1'?'var(--amber)':'var(--signal)';
+
+  return html`<div>
+    <!-- Task card -->
+    <div style=${{display:'flex',alignItems:'flex-start',gap:'12px',marginBottom:'18px'}}>
+      <span style=${{width:'40px',height:'40px',borderRadius:'10px',background:'var(--signal-wash)',color:'var(--signal)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><${Icon} name="ti-clipboard-text" style=${{fontSize:'20px'}} /></span>
+      <div>
+        <div style=${{fontSize:'11px',letterSpacing:'.1em',textTransform:'uppercase',color:'var(--ink-soft)',fontWeight:600}}>The task being measured</div>
+        <div className="serif" style=${{fontSize:'20px',fontWeight:500}}>${TASK.name}</div>
+        <div style=${{fontSize:'13.5px',color:'var(--ink-mute)',marginTop:'2px'}}>${TASK.goal}</div>
+      </div>
+    </div>
+
+    <!-- Rubric: what "good" means -->
+    <${Panel} style=${{marginBottom:'16px'}}>
+      <div style=${{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px'}}>
+        <div style=${{display:'flex',alignItems:'center',gap:'7px'}}><${Icon} name="ti-ruler-2" style=${{color:'var(--signal)'}} /><span style=${{fontWeight:600,fontSize:'14px'}}>What "good" means here</span></div>
+        <span style=${{fontSize:'11.5px',color:'var(--ink-soft)'}}>${GOLDEN.length} golden examples · weighted rubric</span>
+      </div>
+      ${TASK.rubric.map(r=>html`<div key=${r.key} style=${{display:'flex',gap:'10px',alignItems:'baseline',padding:'7px 0',borderTop:'1px solid var(--line-soft)'}}>
+        <span className="mono" style=${{fontSize:'12px',color:'var(--signal)',fontWeight:700,width:'42px'}}>${Math.round(r.weight*100)}%</span>
+        <div><span style=${{fontSize:'13.5px',fontWeight:500}}>${r.label}</span> <span style=${{fontSize:'12.5px',color:'var(--ink-soft)'}}>— ${r.desc}</span></div>
+      </div>`)}
+    </${Panel}>
+
+    ${phase==='setup' && html`<div style=${{textAlign:'center',padding:'8px 0 4px'}}>
+      <${Btn} variant="primary" style=${{padding:'13px 28px',fontSize:'15px'}} onClick=${run}>Score both prompt versions <${Icon} name="ti-arrow-right" /><//>
+      <p style=${{fontSize:'12.5px',color:'var(--ink-soft)',marginTop:'10px'}}>Version 1 is a naive prompt. Version 2 changes one thing. Let's see if it matters.</p>
+    </div>`}
+
+    ${phase==='scoring' && html`<div style=${{textAlign:'center',padding:'30px 0'}}>
+      <div className="mono" style=${{fontSize:'13px',color:'var(--ink-mute)'}}>Scoring ${GOLDEN.length} examples against the rubric…</div>
+    </div>`}
+
+    ${phase==='result' && html`<div className="tickin">
+      <!-- Version toggle -->
+      <div style=${{display:'flex',gap:'6px',marginBottom:'16px',justifyContent:'center'}}>
+        ${[VERSIONS.v1,VERSIONS.v2].map(v=>html`<button key=${v.id} onClick=${()=>setShown(v.id)} aria-pressed=${shown===v.id}
+          className="lift" style=${{padding:'8px 14px',borderRadius:'9px',fontSize:'13px',fontWeight:600,cursor:'pointer',
+            border:'1.5px solid '+(shown===v.id?(v.id==='v1'?'var(--amber)':'var(--signal)'):'var(--line)'),
+            background:shown===v.id?(v.id==='v1'?'var(--amber-wash)':'var(--signal-wash)'):'var(--panel)',
+            color:shown===v.id?(v.id==='v1'?'var(--amber)':'var(--signal)'):'var(--ink-mute)'}}>${v.label.split(' — ')[0]}</button>`)}
+      </div>
+
+      <div style=${{display:'flex',gap:'18px',alignItems:'center',flexWrap:'wrap',justifyContent:'center',marginBottom:'18px'}}>
+        <${Gauge} value=${cur.overall} label=${shown==='v1'?'naive':'measured'} color=${curColor} key=${shown} />
+        <div style=${{flex:'1 1 260px',minWidth:'240px'}}>
+          <div style=${{fontSize:'12px',color:'var(--ink-soft)',marginBottom:'4px'}}>The prompt</div>
+          <div className="mono" style=${{fontSize:'12.5px',background:'var(--paper)',border:'1px solid var(--line)',borderRadius:'8px',padding:'10px',color:'var(--ink)',lineHeight:1.5}}>${curV.prompt}</div>
+          <div style=${{fontSize:'12px',color:'var(--ink-mute)',marginTop:'8px'}}>${curV.skill}</div>
+        </div>
+      </div>
+
+      <div style=${{marginBottom:'18px'}}>
+        ${TASK.rubric.map(r=>html`<${CritBar} key=${r.key} label=${r.label} value=${cur.criteria[r.key]} color=${curColor} />`)}
+      </div>
+
+      <!-- Per-example drilldown -->
+      <div style=${{marginBottom:'18px'}}>
+        <div style=${{fontSize:'11px',letterSpacing:'.1em',textTransform:'uppercase',color:'var(--ink-soft)',fontWeight:600,marginBottom:'8px'}}>Every example scored (tap to inspect)</div>
+        ${cur.rows.map(row=>html`<div key=${row.item.id}>
+          <button onClick=${()=>setExpanded(expanded===row.item.id?null:row.item.id)} aria-expanded=${expanded===row.item.id}
+            className="lift" style=${{width:'100%',display:'flex',alignItems:'center',gap:'10px',padding:'9px 11px',borderRadius:'8px',cursor:'pointer',background:'var(--panel)',border:'1px solid var(--line)',marginBottom:'4px',textAlign:'left'}}>
+            <span className="mono" style=${{fontSize:'12px',fontWeight:700,width:'40px',color:row.overall>=0.8?'var(--signal)':row.overall>=0.6?'var(--amber)':'var(--rust)'}}>${Math.round(row.overall*100)}</span>
+            <span style=${{flex:1,fontSize:'12.5px',color:'var(--ink-mute)',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>${row.output}</span>
+            <${Icon} name=${expanded===row.item.id?'ti-chevron-up':'ti-chevron-down'} style=${{color:'var(--ink-soft)',flexShrink:0}} />
+          </button>
+          ${expanded===row.item.id && html`<div style=${{background:'var(--paper)',border:'1px solid var(--line-soft)',borderRadius:'8px',padding:'12px',marginBottom:'6px',fontSize:'12.5px'}}>
+            <div style=${{marginBottom:'8px'}}><span style=${{color:'var(--ink-soft)'}}>Source ticket: </span><span style=${{color:'var(--ink-mute)'}}>${row.item.source}</span></div>
+            <div style=${{marginBottom:'8px'}}><span style=${{color:'var(--ink-soft)'}}>Ideal answer: </span><span style=${{color:'var(--ink)'}}>${row.item.reference}</span></div>
+            <div style=${{display:'flex',gap:'12px',flexWrap:'wrap'}}>
+              ${TASK.rubric.map(r=>html`<span key=${r.key} className="mono" style=${{fontSize:'11.5px',color:'var(--ink-mute)'}}>${r.label.split(' ')[0]}: <b style=${{color:row.scores[r.key]>=0.8?'var(--signal)':row.scores[r.key]>=0.5?'var(--amber)':'var(--rust)'}}>${Math.round(row.scores[r.key]*100)}</b></span>`)}
+            </div>
+          </div>`}
+        </div>`)}
+      </div>
+
+      <!-- THE VERDICT: is the delta real? -->
+      <${Panel} style=${{background:verdict.confidence==='Real'||verdict.confidence==='Probably real'?'var(--signal-wash)':'var(--amber-wash)',borderColor:verdict.confidence==='Real'?'#C5E6D4':'#EBD9B5'}}>
+        <div style=${{display:'flex',alignItems:'center',gap:'12px',flexWrap:'wrap'}}>
+          <div style=${{display:'flex',alignItems:'baseline',gap:'8px'}}>
+            <span className="mono" style=${{fontSize:'34px',fontWeight:700,color:verdict.diff>=0?'var(--signal)':'var(--rust)'}}>${verdict.diff>=0?'+':''}${verdict.diff}</span>
+            <span style=${{fontSize:'13px',color:'var(--ink-mute)'}}>points,<br/>v1 → v2</span>
+          </div>
+          <div style=${{flex:1,minWidth:'200px'}}>
+            <div style=${{display:'flex',alignItems:'center',gap:'6px',marginBottom:'2px'}}>
+              <${Icon} name=${verdict.confidence==='Within noise'?'ti-alert-triangle':'ti-circle-check'} style=${{color:verdict.confidence==='Within noise'?'var(--amber)':'var(--signal)'}} />
+              <span style=${{fontWeight:600,fontSize:'14px'}}>Verdict: ${verdict.confidence}</span>
+            </div>
+            <p style=${{fontSize:'13px',color:'var(--ink-mute)',margin:0,lineHeight:1.5}}>${verdict.note}</p>
+          </div>
+        </div>
+      </${Panel}>
+
+      <div style=${{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'16px'}}>
+        <${Btn} variant="primary" style=${{flex:'1 1 200px'}} onClick=${onTeach}>Why did v2 win? The 5 skills <${Icon} name="ti-arrow-right" /><//>
+        <${Btn} onClick=${()=>{setPhase('setup');setShown('v1');setExpanded(null);}}><${Icon} name="ti-refresh" /> Reset<//>
+      </div>
+    </div>`}
+  </div>`;
+}
+
+// ─── TEACHING LAYER (the five skills, anchored to what just happened) ─
+function Teach({onBack,onLive}){
+  const [open,setOpen]=useState('evals');
+  return html`<div>
+    <${Btn} variant="ghost" style=${{marginBottom:'14px',marginLeft:'-8px',padding:'6px 10px'}} onClick=${onBack}><${Icon} name="ti-arrow-left" /> Back to the bench<//>
+    <div className="eyebrow" style=${{marginBottom:'8px'}}>The framework</div>
+    <h2 className="serif" style=${{fontSize:'26px',fontWeight:500,marginBottom:'6px'}}>Five skills that make AI cheaper, better, and lighter at once</h2>
+    <p style=${{fontSize:'14.5px',color:'var(--ink-mute)',marginBottom:'8px',lineHeight:1.6,maxWidth:'58ch'}}>
+      The bench you just ran is skill #2 — <b style=${{color:'var(--ink)'}}>measurement</b> — and it's the one to build first, because it's the instrument that proves the other four are working. The +38 you watched came from skill #5, output specification: v2 added length and format constraints and the score climbed. Here's the whole set.
+    </p>
+    <div style=${{background:'var(--signal-wash)',border:'1px solid #C5E6D4',borderRadius:'10px',padding:'12px 14px',marginBottom:'18px',fontSize:'13px',color:'var(--ink-mute)',display:'flex',gap:'9px',alignItems:'flex-start'}}>
+      <${Icon} name="ti-bulb" style=${{color:'var(--signal)',marginTop:'1px',flexShrink:0}} />
+      <span><b style=${{color:'var(--ink)'}}>Three wins, one move.</b> Every skill below improves quality, cost, and energy use at the same time — a rare thing. The honest caveat: anchor public claims on token reduction (precisely measurable) rather than specific energy figures (which vary too much to cite).</span>
+    </div>
+
+    ${SKILLS.map((s,i)=>html`<div key=${s.id} style=${{marginBottom:'8px'}}>
+      <button onClick=${()=>setOpen(open===s.id?null:s.id)} aria-expanded=${open===s.id}
+        className="lift" style=${{width:'100%',display:'flex',alignItems:'center',gap:'12px',padding:'13px 15px',borderRadius:'10px',cursor:'pointer',textAlign:'left',
+          background:open===s.id?'var(--panel)':'var(--paper)',border:'1px solid '+(open===s.id?'var(--signal)':'var(--line)')}}>
+        <span className="mono" style=${{fontSize:'12px',fontWeight:700,color:'var(--ink-soft)'}}>0${i+1}</span>
+        <span style=${{width:'34px',height:'34px',borderRadius:'8px',background:'var(--signal-wash)',color:'var(--signal)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><${Icon} name=${s.icon} style=${{fontSize:'18px'}} /></span>
+        <span style=${{flex:1}}>
+          <span style=${{display:'block',fontWeight:600,fontSize:'14.5px'}}>${s.n} ${s.id==='evals'?html`<span style=${{fontSize:'11px',color:'var(--signal)',fontWeight:600}}>· you're using it now</span>`:''}</span>
+          <span style=${{display:'block',fontSize:'12.5px',color:'var(--ink-soft)'}}>${s.one}</span>
+        </span>
+        <${Icon} name=${open===s.id?'ti-chevron-up':'ti-chevron-down'} style=${{color:'var(--ink-soft)'}} />
+      </button>
+      ${open===s.id && html`<div style=${{padding:'14px 16px 4px',fontSize:'13.5px',color:'var(--ink-mute)',lineHeight:1.6}}>
+        <p style=${{marginTop:0}}>${s.body}</p>
+        <${MiniRating} ratings=${s.ratings} />
+      </div>`}
+    </div>`)}
+
+    <${Panel} style=${{marginTop:'18px',textAlign:'center'}}>
+      <div className="serif" style=${{fontSize:'18px',fontWeight:500,marginBottom:'4px'}}>Now do it on your own task</div>
+      <p style=${{fontSize:'13.5px',color:'var(--ink-mute)',marginBottom:'14px',maxWidth:'46ch',margin:'0 auto 14px'}}>The worked example is fixed so it always teaches. To measure your real prompts, connect a key and the bench scores your task with live model calls.</p>
+      <${Btn} variant="primary" onClick=${onLive}>Bring my own task <${Icon} name="ti-plug" /><//>
+    </${Panel}>
+  </div>`;
+}
+
+// ─── LIVE MODE (bring your own task; optional API key) ────────────────
+const LS_KEY='evalbench.key';
+function Live({onBack}){
+  const [key,setKey]=useState(()=>{try{return localStorage.getItem(LS_KEY)||'';}catch{return '';}});
+  const [saved,setSaved]=useState(false);
+  const [prompt,setPrompt]=useState('Summarize this in one line, ≤20 words, no preamble. Invent nothing.');
+  const [input,setInput]=useState("I've been charged twice for my May subscription — two $40 charges on the 3rd. Order #88231. Please refund the duplicate.");
+  const [ideal,setIdeal]=useState('Double-charged $40 for May (order #88231); wants the duplicate refunded.');
+  const [running,setRunning]=useState(false);
+  const [result,setResult]=useState(null);
+  const [error,setError]=useState(null);
+
+  const saveKey=()=>{try{localStorage.setItem(LS_KEY,key);setSaved(true);setTimeout(()=>setSaved(false),1500);}catch{}};
+
+  const runLive=async()=>{
+    setError(null); setResult(null); setRunning(true);
+    try{
+      // 1) generate the output from the user's prompt
+      const gen=await callClaude(key,[{role:'user',content:prompt+'\n\n---\n'+input}]);
+      // 2) LLM-as-judge: score it against the ideal on the 4 rubric criteria, return JSON
+      const judgePrompt=`You are a strict eval judge. Score the CANDIDATE summary against the IDEAL on four criteria, each 0-100. Return ONLY JSON: {"covers":n,"accurate":n,"concise":n,"actionable":n,"why":"one short sentence"}.\n\nIDEAL: ${ideal}\n\nCANDIDATE: ${gen}`;
+      const judged=await callClaude(key,[{role:'user',content:judgePrompt}]);
+      const clean=judged.replace(/```json|```/g,'').trim();
+      const scores=JSON.parse(clean);
+      const overall=Math.round(0.4*scores.covers+0.3*scores.accurate+0.2*scores.concise+0.1*scores.actionable);
+      setResult({output:gen,scores,overall});
+    }catch(e){ setError(e.message||'Something went wrong. Check the key and try again.'); }
+    setRunning(false);
+  };
+
+  return html`<div>
+    <${Btn} variant="ghost" style=${{marginBottom:'14px',marginLeft:'-8px',padding:'6px 10px'}} onClick=${onBack}><${Icon} name="ti-arrow-left" /> Back<//>
+    <h2 className="serif" style=${{fontSize:'24px',fontWeight:500,marginBottom:'4px'}}>Measure your own task</h2>
+    <p style=${{fontSize:'14px',color:'var(--ink-mute)',marginBottom:'18px',lineHeight:1.55}}>Paste a prompt, an input, and what an ideal answer looks like. The bench generates the output and uses a second model call as the judge — the same loop, on your data.</p>
+
+    <${Panel} style=${{marginBottom:'16px'}}>
+      <div style=${{display:'flex',alignItems:'center',gap:'7px',marginBottom:'8px'}}><${Icon} name="ti-key" style=${{color:'var(--signal)'}} /><span style=${{fontWeight:600,fontSize:'14px'}}>Your Anthropic API key</span></div>
+      <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}>
+        <input type="password" value=${key} onInput=${e=>setKey(e.target.value)} placeholder="sk-ant-…" aria-label="API key"
+          className="mono" style=${{flex:'1 1 240px',padding:'10px 12px',borderRadius:'8px',border:'1px solid var(--line)',fontSize:'13px',color:'var(--ink)'}} />
+        <${Btn} onClick=${saveKey} disabled=${!key}>${saved?html`<${Icon} name="ti-check" style=${{color:'var(--signal)'}} /> Saved`:'Save key'}<//>
+      </div>
+      <p style=${{fontSize:'11.5px',color:'var(--ink-soft)',marginTop:'8px',lineHeight:1.5}}>Stored only in this browser (localStorage), sent only to Anthropic's API. Nothing is logged or sent anywhere else. Clear it anytime by emptying the field and saving.</p>
+    </${Panel}>
+
+    <${Panel} style=${{marginBottom:'16px'}}>
+      <${Field} label="Your prompt" value=${prompt} onInput=${setPrompt} rows=2 />
+      <${Field} label="An example input" value=${input} onInput=${setInput} rows=3 />
+      <${Field} label="What an ideal answer looks like" value=${ideal} onInput=${setIdeal} rows=2 />
+      <${Btn} variant="primary" style=${{width:'100%',marginTop:'4px'}} disabled=${!key||running} onClick=${runLive}>
+        ${running?html`<${Icon} name="ti-loader-2" /> Running the loop…`:html`Generate & score <${Icon} name="ti-player-play" />`}
+      <//>
+      ${!key && html`<p style=${{fontSize:'12px',color:'var(--ink-soft)',textAlign:'center',marginTop:'8px'}}>Add a key above to run live.</p>`}
+    </${Panel}>
+
+    ${error && html`<div style=${{background:'var(--rust-wash)',border:'1px solid #E6C9C2',borderRadius:'10px',padding:'13px 15px',marginBottom:'16px',fontSize:'13px',color:'var(--rust)'}}>
+      <${Icon} name="ti-alert-circle" style=${{marginRight:'6px'}} />${error}
+    </div>`}
+
+    ${result && html`<${Panel} className="tickin">
+      <div style=${{display:'flex',gap:'18px',alignItems:'center',flexWrap:'wrap',marginBottom:'14px'}}>
+        <${Gauge} value=${result.overall} label="scored" />
+        <div style=${{flex:'1 1 240px'}}>
+          <div style=${{fontSize:'12px',color:'var(--ink-soft)',marginBottom:'3px'}}>The model produced</div>
+          <div className="mono" style=${{fontSize:'12.5px',background:'var(--paper)',border:'1px solid var(--line)',borderRadius:'8px',padding:'10px',lineHeight:1.5}}>${result.output}</div>
+          ${result.scores.why && html`<div style=${{fontSize:'12.5px',color:'var(--ink-mute)',marginTop:'8px',fontStyle:'italic'}}>Judge: ${result.scores.why}</div>`}
+        </div>
+      </div>
+      ${TASK.rubric.map(r=>html`<${CritBar} key=${r.key} label=${r.label} value=${clamp(result.scores[r.key]||0,0,100)} />`)}
+      <p style=${{fontSize:'12px',color:'var(--ink-soft)',marginTop:'8px',marginBottom:0}}>That's one run. To get a trustworthy number, do this across 10–20 examples and compare two prompt versions — exactly what the offline bench demonstrated.</p>
+    </${Panel}>`}
+  </div>`;
+}
+function Field({label,value,onInput,rows=2}){
+  return html`<div style=${{marginBottom:'12px'}}>
+    <label style=${{display:'block',fontSize:'12.5px',fontWeight:600,color:'var(--ink-mute)',marginBottom:'5px'}}>${label}</label>
+    <textarea value=${value} onInput=${e=>onInput(e.target.value)} rows=${rows}
+      style=${{width:'100%',padding:'10px 12px',borderRadius:'8px',border:'1px solid var(--line)',fontSize:'13.5px',fontFamily:'inherit',color:'var(--ink)',lineHeight:1.5}}></textarea>
+  </div>`;
+}
+// Minimal Anthropic call. Browser-direct; surfaces a clear CORS note if blocked.
+async function callClaude(key,messages){
+  let res;
+  try{
+    res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:400,messages}),
+    });
+  }catch(e){ throw new Error('Network blocked the request. Some browsers block direct API calls (CORS). Try the desktop app or a small proxy — the offline bench works regardless.'); }
+  if(!res.ok){ const t=await res.text().catch(()=>''); throw new Error('API returned '+res.status+'. '+(res.status===401?'The key looks invalid.':t.slice(0,140))); }
+  const data=await res.json();
+  return (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();
+}
+
+// ─── APP SHELL ───────────────────────────────────────────────────────
+function App(){
+  const [view,setView]=useState('hero'); // hero → bench → teach → live
+  return html`<div style=${{minHeight:'100vh'}}>
+    <header style=${{borderBottom:'1px solid var(--line)',background:'rgba(246,245,241,.82)',backdropFilter:'blur(10px)',position:'sticky',top:0,zIndex:10}}>
+      <div style=${{maxWidth:'760px',margin:'0 auto',padding:'12px 18px',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+        <button onClick=${()=>setView('hero')} style=${{display:'flex',alignItems:'center',gap:'9px',background:'none',border:'none',cursor:'pointer',padding:0}}>
+          <span style=${{width:'30px',height:'30px',borderRadius:'8px',background:'var(--signal)',color:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}}><${Icon} name="ti-ruler-2" style=${{fontSize:'17px'}} /></span>
+          <span style=${{fontWeight:700,fontSize:'18px',letterSpacing:'-.01em'}}>The Eval Bench</span>
+        </button>
+        <div style=${{display:'flex',gap:'4px'}}>
+          ${[['bench','Bench'],['teach','The 5 skills'],['live','Your task']].map(([v,l])=>html`<button key=${v} onClick=${()=>setView(v)}
+            className="lift" style=${{padding:'7px 12px',borderRadius:'8px',fontSize:'13px',fontWeight:600,cursor:'pointer',border:'1px solid '+(view===v?'var(--signal)':'transparent'),background:view===v?'var(--signal)':'transparent',color:view===v?'#fff':'var(--ink-mute)'}}>${l}</button>`)}
+        </div>
+      </div>
+    </header>
+
+    <main style=${{maxWidth:'760px',margin:'0 auto',padding:'26px 18px'}}>
+      ${view==='hero'
+        ? html`<${Hero} onRun=${()=>setView('bench')} />`
+        : html`<div style=${{background:'var(--panel)',border:'1px solid var(--line)',borderRadius:'16px',padding:'22px',boxShadow:'var(--shadow)'}}>
+            ${view==='bench' && html`<${Bench} onTeach=${()=>setView('teach')} />`}
+            ${view==='teach' && html`<${Teach} onBack=${()=>setView('bench')} onLive=${()=>setView('live')} />`}
+            ${view==='live'  && html`<${Live} onBack=${()=>setView('teach')} />`}
+          </div>`
+      }
+      <footer style=${{textAlign:'center',fontSize:'12px',color:'var(--ink-soft)',marginTop:'24px',paddingBottom:'34px',lineHeight:1.6}}>
+        The Eval Bench · the first skill to build when adopting AI is the one that tells you if it's working<br/>
+        <span style=${{opacity:.85}}>Offline scores use a transparent, deterministic rubric so the lesson is always reproducible. Live scores use your own model calls and will vary run to run — which is exactly why you measure across many examples.</span>
+      </footer>
+    </main>
+  </div>`;
+}
+
+render(html`<${App} />`, document.getElementById('root'));
+</script>
+</body>
+</html>
