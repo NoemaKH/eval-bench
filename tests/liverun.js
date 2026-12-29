@@ -106,7 +106,7 @@ function finish() {
 
   ok('run button enabled', ![...document.querySelectorAll('button')].find(b => (b.textContent || '').includes('Run free on the house'))?.disabled);
   click('Run free on the house');
-  await waitFor('run completed with a B win', () => bodyText().includes('Your challenger (B) wins'));
+  await waitFor('run completed with B ahead', () => bodyText().includes('Your challenger (B) is ahead'));
   await tick(300); // let the post-run state (progress cleared, running=false) settle
 
   ok('per-lens chips rendered', bodyText().includes('substance: B') && bodyText().includes('concision: A') && bodyText().includes('tone: even'));

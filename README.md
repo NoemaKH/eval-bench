@@ -21,7 +21,7 @@ It's framed as **skill #2 of 5** in a small framework for making AI cheaper, bet
 - **Four worked demos**: support tickets, meeting actions, customer emails and changelog entries. Each scores six fixed examples with a readable rubric. No API key needed, and the scores are the same every time.
 - **A verdict you can inspect**: a paired t-test on the per-example differences, with the arithmetic shown.
 - **The exam**: paste one prompt, pick the answers you would rather receive, and your picks become the "ideal answers".
-- **Your own A/B test**: two prompts (or one prompt on two models) on your examples, judged twice with the order swapped. A win counts only if both orders agree.
+- **Your own A/B test**: two prompts (or one prompt on two models) on your examples, judged twice with the order swapped. A win counts only if both orders agree, and a winner is named only when luck is an unlikely explanation.
 - **The five-skill teaching layer.**
 
 ## Run it
@@ -39,7 +39,7 @@ There is nothing to install or build. Keep `index.html` and `fonts/` together, t
 
 Live mode calls the Anthropic API directly from your browser.
 
-- Your key is stored **only** in your browser's `localStorage` and sent **only** to `api.anthropic.com`. Nothing is logged or proxied. To remove it, clear this page's site data in your browser; the page has no remove button yet.
+- Your key is stored **only** in your browser's `localStorage` and sent **only** to `api.anthropic.com`. Nothing is logged or proxied. The **Remove key** button deletes it.
 - Some browsers block direct API calls (CORS). If that happens the offline bench still works fully; for live mode, serve from `localhost` or run it inside a desktop context that permits the request.
 - The models are listed near `MODEL_IDS` in `index.html`.
 - The free daily runs exist only on the hosted version, which sends them through its own relay. This copy does not offer them.
@@ -62,8 +62,10 @@ The four rubric criteria for the example task (summarizing a support ticket), wi
 - Offline numbers measure the method, not your task (see above).
 - "Real" means the difference passed a 95% paired t-test on these examples. It does not prove the change will hold on other inputs. In simulated runs where nothing had changed, the verdict still said "Real" about 5% of the time and "Probably real" 10–16% of the time (`node tests/verdict.js`).
 - The simulation uses bell-shaped scores. Real rubric scores are lumpier, and six examples is a small sample.
-- **The verdict applies to the demos only.** Your own A/B test counts wins and runs no significance test. With five examples, no ties and no real difference, B comes out ahead half the time, so read the outputs before acting on it.
-- The judge is an AI model from the same family as the writer. Its agreement with people has not been measured here.
+- Your own A/B test uses an exact two-sided sign test on the wins, leaving out ties. If the two prompts are equally good, it names a winner at most 5% of the time in any one run (`node tests/own-verdict.js`). It needs at least 6 wins to 0, or 9 of 10.
+- It misses real improvements when there are few examples. A prompt that truly wins 80% of the time is named about 4 times in 10 with 10 examples, and about 8 in 10 with 20. "Too close to call" does not mean the two are equal.
+- Choose the number of examples before you run. Adding more until one side wins makes luck look like a result.
+- The judge is an AI model from the same family as the writer. Its agreement with people has not been measured here. The page's "align check" is only a count, and it leaves out the times you click the same answer the judge gave.
 - On the wider framework: anchor any public efficiency claims on **token reduction** (precisely measurable), not specific energy figures, which vary too much by model and infrastructure to cite responsibly.
 
 ## Tech
@@ -82,7 +84,7 @@ The script stops if the hosted page has changed in a way it does not recognise.
 
 ## Contributing
 
-Ideas that would genuinely help: a proper verdict for your own A/B tests, and better golden sets. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Ideas that would genuinely help: an align check that counts every human answer, and better golden sets. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 

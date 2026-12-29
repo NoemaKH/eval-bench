@@ -27,7 +27,7 @@ const open = key => new JSDOM(html, { runScripts: 'dangerously', url: 'http://lo
     type('The raw material your prompt works on', 'src'); type('A real past answer', 'ref'); await tick();
     const run = [...doc.querySelectorAll('button')].find(x => /Run the A\/B eval|Add your key above to run/.test(x.textContent));
     ok(key ? 'runs with a key' : 'cannot run without a key', run && run.disabled === !key);
-    if (key && run) { run.click(); await tick(900); ok('own-key run finishes', text().includes('Your challenger (B) wins')); }
+    if (key && run) { run.click(); await tick(900); ok('own-key run finishes', text().includes('Your challenger (B) is ahead')); }
   }
   ok('calls go only to Anthropic', calls.length === 4 && calls.every(u => u === 'https://api.anthropic.com/v1/messages'));
   if (bad.length) { console.error('STANDALONE TEST FAILED:\n- ' + bad.join('\n- ')); process.exit(1); }

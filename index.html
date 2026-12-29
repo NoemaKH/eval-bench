@@ -334,6 +334,16 @@ function deltaVerdict(a,b){
   return{diff:round(meanD,0),confidence,note,t:round(Math.min(t,99),2),crit,n,diffs};
 }
 
+// Your-task runs count wins, not scores, so the test is an exact two-sided sign test on the
+// examples somebody won (ties carry no direction). p = how often luck alone gives a split this lopsided.
+function winVerdict(a,b){
+  const pOf=(x,y)=>{const n=x+y;if(!n)return 1;let c=1,t=0;for(let i=0;i<=Math.min(x,y);i++){t+=c;c=c*(n-i)/(i+1);}return Math.min(1,2*t/2**n);};
+  const p=pOf(a,b),clear=p<=0.05,lead=a===b?null:(b>a?'B':'A');
+  // Fewest further wins in a row that would make the current leader clear
+  let need=0;if(!clear&&lead){const hi=Math.max(a,b),lo=Math.min(a,b);while(pOf(lo,hi+need)>0.05)need++;}
+  return{p,clear,lead,need};
+}
+
 // ── PRIMITIVES ────────────────────────────────────────────────────────
 // Icons inlined from @tabler/icons (MIT) so the bench genuinely works offline
 const ICONS={'ti-alert-circle':'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 8v4" /> <path d="M12 16h.01" />','ti-alert-triangle':'<path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0" /> <path d="M12 16h.01" />','ti-arrow-left':'<path d="M5 12l14 0" /> <path d="M5 12l6 6" /> <path d="M5 12l6 -6" />','ti-arrow-right':'<path d="M5 12l14 0" /> <path d="M13 18l6 -6" /> <path d="M13 6l6 6" />','ti-binary-tree':'<path d="M6 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" /> <path d="M16 4a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" /> <path d="M16 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" /> <path d="M11 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" /> <path d="M21 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" /> <path d="M5.058 18.306l2.88 -4.606" /> <path d="M10.061 10.303l2.877 -4.604" /> <path d="M10.065 13.705l2.876 4.6" /> <path d="M15.063 5.7l2.881 4.61" />','ti-check':'<path d="M5 12l5 5l10 -10" />','ti-chevron-down':'<path d="M6 9l6 6l6 -6" />','ti-chevron-up':'<path d="M6 15l6 -6l6 6" />','ti-circle-check':'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M9 12l2 2l4 -4" />','ti-copy':'<path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /> <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" />','ti-download':'<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /> <path d="M7 11l5 5l5 -5" /> <path d="M12 4l0 12" />','ti-git-commit':'<path d="M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M12 3l0 6" /> <path d="M12 15l0 6" />','ti-headset':'<path d="M4 14v-3a8 8 0 1 1 16 0v3" /> <path d="M18 19c0 1.657 -2.686 3 -6 3" /> <path d="M4 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3" /> <path d="M15 14a2 2 0 0 1 2 -2h1a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-1a2 2 0 0 1 -2 -2v-3" />','ti-input-check':'<path d="M20 13v-4a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v5a2 2 0 0 0 2 2h6" /> <path d="M15 19l2 2l4 -4" />','ti-key':'<path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0" /> <path d="M15 9h.01" />','ti-layout-board-split':'<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" /> <path d="M4 12h8" /> <path d="M12 15h8" /> <path d="M12 9h8" /> <path d="M12 4v16" />','ti-loader-2':'<path d="M12 3a9 9 0 1 0 9 9" />','ti-mail':'<path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" /> <path d="M3 7l9 6l9 -6" />','ti-notes':'<path d="M5 5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -14" /> <path d="M9 7l6 0" /> <path d="M9 11l6 0" /> <path d="M9 15l4 0" />','ti-player-play':'<path d="M7 4v16l13 -8l-13 -8" />','ti-plug':'<path d="M9.785 6l8.215 8.215l-2.054 2.054a5.81 5.81 0 1 1 -8.215 -8.215l2.054 -2.054" /> <path d="M4 20l3.5 -3.5" /> <path d="M15 4l-3.5 3.5" /> <path d="M20 9l-3.5 3.5" />','ti-plus':'<path d="M12 5l0 14" /> <path d="M5 12l14 0" />','ti-refresh':'<path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /> <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />','ti-route-2':'<path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /> <path d="M14 5a2 2 0 0 0 -2 2v10a2 2 0 0 1 -2 2" />','ti-route':'<path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4" /> <path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" />','ti-ruler-2':'<path d="M17 3l4 4l-14 14l-4 -4l14 -14" /> <path d="M16 7l-1.5 -1.5" /> <path d="M13 10l-1.5 -1.5" /> <path d="M10 13l-1.5 -1.5" /> <path d="M7 16l-1.5 -1.5" />'};
@@ -683,6 +693,8 @@ function LiveView({task,onBack,onExam}){
   },[]);
   const [key,setKey]=useState(()=>{try{return localStorage.getItem(LS_KEY)||'';}catch{return '';}});
   const [saved,setSaved]=useState(false);
+  const [stored,setStored]=useState(()=>{try{return !!localStorage.getItem(LS_KEY);}catch{return false;}});
+  const [removed,setRemoved]=useState(false);
   const [promptA,setPromptA]=useState(initial.promptA);
   const [promptB,setPromptB]=useState(initial.promptB);
   const [examples,setExamples]=useState(initial.examples);
@@ -700,7 +712,8 @@ function LiveView({task,onBack,onExam}){
   const applySeed=(s)=>{setPromptA(s.promptA);setPromptB(s.promptB);setExamples(s.examples);setResult(null);setError(null);};
   const loadSample=()=>applySeed(sampleSeed());
   const clearAll=()=>{try{localStorage.removeItem(DRAFT_KEY);}catch{}applySeed(emptySeed());};
-  const saveKey=()=>{try{localStorage.setItem(LS_KEY,key);setSaved(true);setTimeout(()=>setSaved(false),1500);}catch{}};
+  const saveKey=()=>{try{localStorage.setItem(LS_KEY,key);setStored(true);setRemoved(false);setSaved(true);setTimeout(()=>setSaved(false),1500);}catch{}};
+  const removeKey=()=>{try{localStorage.removeItem(LS_KEY);setKey('');setStored(false);setRemoved(true);}catch{setError('This browser would not let the page remove the key. Clear this site’s data in your browser settings.');}};
   const setEx=(i,k,v)=>setExamples(xs=>xs.map((x,j)=>j===i?{...x,[k]:v}:x));
   const addEx=()=>{
     const idx=examples.length;
@@ -935,7 +948,7 @@ function LiveView({task,onBack,onExam}){
     <h2 style=${{fontFamily:"'Newsreader',Georgia,serif",fontSize:'22px',fontWeight:500,marginBottom:'4px',color:'var(--ink)'}}>Measure your own task — A vs B</h2>
     ${onExam&&html`<p style=${{fontSize:'12px',color:'var(--ink-soft)',margin:'0 0 8px',lineHeight:1.5}}>Only have one prompt and not sure what “good” means yet? <button onClick=${onExam} style=${{fontSize:'12px',color:'var(--signal)',fontWeight:600,textDecoration:'underline',padding:0}}>Take the 3-tap exam instead →</button></p>`}
     <p style=${{fontSize:'14px',color:'var(--ink-mute)',marginBottom:'8px',lineHeight:1.55}}>Two prompt versions, your real examples. For each example the bench generates both outputs, then judges them twice with the order swapped — a win only counts if both orderings agree.</p>
-    <p style=${{fontSize:'12px',color:'var(--ink-soft)',marginBottom:'6px',lineHeight:1.55}}>Honest limits: the judge shares a model family with the generator (with your own key you can judge with Sonnet 5 to cross tiers), and under 5 examples any result is a first read, not a verdict. <a href="https://kirahancock.com/tools/methodology" style=${{color:'var(--signal)',fontWeight:600}}>Why</a></p>
+    <p style=${{fontSize:'12px',color:'var(--ink-soft)',marginBottom:'6px',lineHeight:1.55}}>Honest limits: the judge shares a model family with the generator (with your own key you can judge with Sonnet 5 to cross tiers), and a winner is called only when luck is an unlikely explanation, which takes at least 6 examples. <a href="https://kirahancock.com/tools/methodology" style=${{color:'var(--signal)',fontWeight:600}}>Why</a></p>
     <p style=${{fontSize:'12px',color:'var(--ink-soft)',marginBottom:'18px',lineHeight:1.55}}>In a hurry? <a href="https://kirahancock.com/prompt-check" style=${{color:'var(--signal)',fontWeight:600}}>Prompt Efficiency</a> gives an instant score for a single prompt — this bench takes a couple of minutes and measures the actual outputs, which means more.</p>
     <${Panel} style=${{marginBottom:'16px'}}>
       <div style=${{display:'flex',alignItems:'center',gap:'7px',marginBottom:'10px'}}>
@@ -955,6 +968,8 @@ function LiveView({task,onBack,onExam}){
       <div style=${{display:'flex',gap:'8px',flexWrap:'wrap'}}>
         <input type="password" value=${key} onInput=${e=>setKey(e.target.value)} placeholder="sk-ant-…" aria-label="API key" style=${{flex:'1 1 240px',padding:'10px 12px',borderRadius:'8px',border:'1px solid var(--line)',fontSize:'16px',color:'var(--ink)',background:'var(--paper)',fontFamily:"'JetBrains Mono',ui-monospace,monospace"}}/>
         <${Btn} onClick=${saveKey} disabled=${!key}>${saved?html`<${Icon} name="ti-check" style=${{color:'var(--signal)'}}/>Saved`:'Save key'}</${Btn}>
+        ${stored&&html`<${Btn} onClick=${removeKey} disabled=${running}>Remove key</${Btn}>`}
+        <span role="status" style=${{fontSize:'12px',color:'var(--ink-soft)',alignSelf:'center'}}>${removed&&!stored?'Key removed from this browser.':''}</span>
       </div>
       <button onClick=${()=>setShowKeyHelp(v=>!v)} aria-expanded=${showKeyHelp} style=${{fontSize:'12px',color:'var(--signal)',fontWeight:600,textDecoration:'underline',padding:'6px 2px',marginTop:'4px'}}>${showKeyHelp?'Hide the key guide':'How do I get an API key? (2 minutes)'}</button>
       ${showKeyHelp&&html`<div style=${{marginTop:'6px',padding:'12px 14px',background:'var(--paper)',border:'1px solid var(--line)',borderRadius:'10px',fontSize:'12.5px',color:'var(--ink-soft)',lineHeight:1.7}}>
@@ -1054,7 +1069,7 @@ function LiveView({task,onBack,onExam}){
         <input ref=${importRef} type="file" accept="application/json,.json" onChange=${importJson} style=${{display:'none'}} aria-label="Import an Eval Bench setup JSON file"/>
       </div>
       ${!key&&freeLeft>0&&validEx.length>FREE_MAX_EXAMPLES&&html`<p style=${{fontSize:'11.5px',color:'#8A6A1E',textAlign:'center',marginTop:'8px'}}>Free runs cover the first ${FREE_MAX_EXAMPLES} examples — add a key to run all ${validEx.length}.</p>`}
-      ${validEx.length>0&&html`<p style=${{fontSize:'11.5px',color:'var(--ink-soft)',textAlign:'center',marginTop:'8px'}}>${validEx.length} of ${examples.length} example${examples.length===1?'':'s'} ready${validEx.length<examples.length?' (the rest will be skipped)':''}${validEx.length<5?' — 5+ gives the verdict real footing.':'.'}</p>`}
+      ${validEx.length>0&&html`<p style=${{fontSize:'11.5px',color:'var(--ink-soft)',textAlign:'center',marginTop:'8px'}}>${validEx.length} of ${examples.length} example${examples.length===1?'':'s'} ready${validEx.length<examples.length?' (the rest will be skipped)':''}${validEx.length<6?' — a clear result needs at least 6.':'.'}</p>`}
     </${Panel}>
     ${error&&html`<div style=${{background:'var(--rust-wash)',border:'1px solid #E6C9C2',borderRadius:'10px',padding:'13px 15px',marginBottom:'16px',fontSize:'13px',color:'var(--rust)'}}>
       <${Icon} name="ti-alert-circle" style=${{marginRight:'6px'}}/>${error}
@@ -1062,7 +1077,7 @@ function LiveView({task,onBack,onExam}){
     ${result&&html`<div role="status" aria-live="polite"><${Panel}>
       <div style=${{display:'flex',alignItems:'baseline',gap:'12px',flexWrap:'wrap',marginBottom:'4px'}}>
         <span style=${{fontFamily:"'Newsreader',Georgia,serif",fontSize:'20px',fontWeight:500,color:'var(--ink)'}}>
-          ${result.b>result.a?(modelsMode?names.B+' wins':'Your challenger (B) wins'):result.a>result.b?(modelsMode?names.A+' holds':'Your current prompt (A) holds'):(result.a>0?'Split decision':'Too close to call')}
+          ${(()=>{const w=winVerdict(result.a,result.b);if(!w.lead)return result.a>0?'Split decision':'Too close to call';if(!w.clear)return (modelsMode?names[w.lead]:w.lead==='B'?'Your challenger (B)':'Your current prompt (A)')+' is ahead — too close to call';return w.lead==='B'?(modelsMode?names.B+' wins':'Your challenger (B) wins'):(modelsMode?names.A+' holds':'Your current prompt (A) holds');})()}
         </span>
         <span style=${{fontFamily:"'JetBrains Mono',ui-monospace,monospace",fontSize:'14px',color:'var(--ink-soft)'}}>${modelsMode?names.A:'A'} ${result.a} · ${modelsMode?names.B:'B'} ${result.b}${result.t?` · ${result.t} tie${result.t>1?'s':''}`:''}</span>
         ${result.partial&&html`<span style=${{fontSize:'12px',color:'#8A6A1E',fontWeight:600}}>partial run — stopped early, showing what completed</span>`}
@@ -1071,19 +1086,24 @@ function LiveView({task,onBack,onExam}){
         ${result.rows.map((r,i)=>html`<span key=${i} style=${{fontFamily:"'JetBrains Mono',ui-monospace,monospace",fontSize:'11px',fontWeight:700,padding:'2px 9px',borderRadius:'99px',border:'1px solid var(--line)',background:r.verdict==='tie'?'var(--paper)':'var(--signal-wash)',color:r.verdict==='tie'?'var(--ink-soft)':'var(--signal)'}}>ex ${i+1}: ${r.verdict==='tie'?'tie':r.verdict+' won'}</span>`)}
       </div>
       ${(()=>{
-        const n=result.rows.length,a=result.a,b=result.b,more=Math.max(0,5-n),plural=x=>x===1?'':'s';
+        const n=result.rows.length,a=result.a,b=result.b,plural=x=>x===1?'':'s';
+        const w=winVerdict(a,b),pct=Math.round(w.p*100);
+        const tally=`${Math.max(a,b)} of ${n} example${plural(n)}${Math.min(a,b)>0?`, with ${Math.min(a,b)} going the other way`:''}`;
+        const luck=w.clear?` Luck alone would give a split this lopsided ${pct<1?'less than 1':'about '+pct}% of the time.`:` Luck alone would give a split at least this lopsided about ${pct}% of the time, so don’t act on it yet. It would take at least ${w.need} more win${plural(w.need)} in a row before luck becomes an unlikely explanation. Choose how many examples to add before you re-run.`;
         const split=a===b&&a>0;
         let read;
         if(modelsMode){
-          if(b>a)read=`${names.B} wrote the better answer on ${b} of ${n} example${plural(n)}${a>0?` — ${a} went the other way`:''}. For this task the stronger tier earns its cost — the receipt below shows exactly what that is.`;
-          else if(a>b)read=`${names.A} held its ground — it won ${a} of ${n}. The cheaper tier survives measurement on your task: route down with evidence.`;
-          else if(split)read=`Each tier won on different inputs — your task may straddle a capability edge. Add examples to find where the boundary runs.`;
-          else read=`The judge couldn’t reliably tell the tiers apart on ${n} example${plural(n)} — and a tie is a vote for the cheaper one.`;
+          if(w.lead&&!w.clear)read=`${names[w.lead]} did better on ${tally}.${luck}`;
+          else if(b>a)read=`${names.B} did better on ${tally}.${luck} Read the answers, then weigh the gain against the cost in the receipt below.`;
+          else if(a>b)read=`${names.A} did better on ${tally}.${luck} On these examples the cheaper tier is the better choice.`;
+          else if(split)read=`Each tier won as often as the other. That could be luck, or they may suit different inputs. Read the judge’s reasons below, then add examples.`;
+          else read=`The judge couldn’t reliably tell the tiers apart on ${n} example${plural(n)}. That isn’t proof they are equal, but it gives you no reason yet to pay for the stronger one.`;
         }else{
-          if(b>a)read=`Your challenger (B) wrote the better answer on ${b} of ${n} example${plural(n)}${a>0?` — ${a} went the other way`:''}.${more>0?` Promising — add ${more} more example${plural(more)} (~2 minutes) to confirm it.`:' That’s a result you can act on.'}`;
-          else if(a>b)read=`Your current prompt (A) held its ground — it won ${a} of ${n}. The challenger isn’t better yet. Read the judge’s reasons below and change one different thing in B.`;
-          else if(split)read=`Each prompt won where it plays to its strength — the judge told them apart just fine; they’re good at different inputs. Read the judge’s reasons below, fold what each winner does well into one prompt, and re-run.`;
-          else read=`The judge couldn’t reliably tell A and B apart on ${n} example${plural(n)}.${more>0?' Try a bolder change in B, or add more examples.':' Try a bolder change in B.'}`;
+          if(w.lead&&!w.clear)read=`${w.lead==='B'?'Your challenger (B)':'Your current prompt (A)'} did better on ${tally}.${luck}`;
+          else if(b>a)read=`Your challenger (B) did better on ${tally}.${luck} Read the answers below before you switch.`;
+          else if(a>b)read=`Your current prompt (A) did better on ${tally}.${luck} Keep it. Read the judge’s reasons below and change one different thing in B.`;
+          else if(split)read=`Each prompt won as often as the other. That could be luck, or they may suit different inputs. Read the judge’s reasons below, fold what each winner does well into one prompt, and re-run.`;
+          else read=`The judge couldn’t reliably tell A and B apart on ${n} example${plural(n)}. Try a bolder change in B, or add more examples.`;
         }
         return html`<p style=${{fontSize:'13px',color:'var(--ink)',margin:'0 0 6px',lineHeight:1.55,fontWeight:500}}>${read}</p>`;
       })()}
@@ -1113,12 +1133,12 @@ function LiveView({task,onBack,onExam}){
         Answers and verdicts are AI-generated — read them before you act on them. Wins counted only when both judging orders agreed.${result.rows.some(r=>!r.consistent)?` ${result.rows.filter(r=>!r.consistent).length} judgment${result.rows.filter(r=>!r.consistent).length>1?'s':''} flipped with order and counted as ties.`:''}${result.rows.some(r=>r.overridden)?` ${result.rows.filter(r=>r.overridden).length} verdict${result.rows.filter(r=>r.overridden).length>1?'s':''} human-corrected — your call outranks the judge's.`:''}
       </p>
       ${result.prev&&(result.prev.sig===result.sig?html`<p style=${{fontSize:'11.5px',color:'var(--ink)',fontWeight:600,margin:'0 0 8px',lineHeight:1.5}}>
-        Since your last run${result.prev.pb!==promptB.slice(0,80)?' (challenger edited since)':''}: B won ${result.prev.b} of ${result.prev.n} → now ${result.b} of ${result.rows.length}.${result.b/Math.max(1,result.rows.length)>result.prev.b/Math.max(1,result.prev.n)?' Moving the right way.':result.b/Math.max(1,result.rows.length)<result.prev.b/Math.max(1,result.prev.n)?' That change cost you ground.':''}
+        Since your last run${result.prev.pb!==promptB.slice(0,80)?' (challenger edited since)':''}: B won ${result.prev.b} of ${result.prev.n} → now ${result.b} of ${result.rows.length}. A shift of a win or two can be luck.
       </p>`:html`<p style=${{fontSize:'11.5px',color:'var(--ink-soft)',margin:'0 0 8px',lineHeight:1.5}}>
         Your previous run used a different example set — deltas aren’t directly comparable, so none are claimed.
       </p>`)}
-      ${(()=>{const cur=alignOf(result.rows);const cum=loadHist().reduce((s,e)=>e.align?{m:s.m+e.align.m,tot:s.tot+e.align.tot}:s,{m:0,tot:0});if(!cur.tot&&!cum.tot)return '';const trusted=cum.tot>=5&&cum.m/cum.tot>=0.8;return html`<p style=${{fontSize:'11.5px',color:'var(--ink-soft)',margin:'0 0 8px',lineHeight:1.5}}>
-        <strong style=${{color:'var(--ink)'}}>Align check:</strong> ${cur.tot?`the AI judge matched your human signal on ${cur.m} of ${cur.tot} this run. `:''}Cumulative across runs: ${cum.m} of ${cum.tot}.${trusted?' Trust threshold met (5+ signals, ≥80%) — the judge can re-run this eval without you.':' Early signal — keep spot-checking with the overrides below until 5+ agreements accumulate.'}
+      ${(()=>{const cur=alignOf(result.rows);const cum=loadHist().reduce((s,e)=>e.align?{m:s.m+e.align.m,tot:s.tot+e.align.tot}:s,{m:0,tot:0});if(!cur.tot&&!cum.tot)return '';return html`<p style=${{fontSize:'11.5px',color:'var(--ink-soft)',margin:'0 0 8px',lineHeight:1.5}}>
+        <strong style=${{color:'var(--ink)'}}>Align check:</strong> ${cur.tot?`the AI judge matched your human signal on ${cur.m} of ${cur.tot} this run. `:''}Across your last few runs: ${cum.m} of ${cum.tot}, counting re-run examples again. This is a count, not proof the judge can work without you. Keep checking its calls with the buttons below.
       </p>`;})()}
       ${(()=>{const rc=receipt(result);return html`<p style=${{fontSize:'11px',color:'var(--ink-soft)',margin:'0 0 12px',lineHeight:1.5}}>
         Run receipt: ${rc.calls} model calls · ${rc.tok.toLocaleString()} tokens (${rc.measured?'measured':'estimated'}) · $${rc.cost.toFixed(4)} at list rates · ~${rc.waterML} mL water <a href="https://kirahancock.com/water" style=${{color:'var(--signal)'}}>(illustrative)</a> — <a href="https://kirahancock.com/tools/methodology" style=${{color:'var(--signal)'}}>method</a>.

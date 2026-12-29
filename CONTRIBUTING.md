@@ -10,7 +10,7 @@ Thanks for considering a contribution. This project values clarity over cleverne
 
 ## Good first contributions
 
-- A proper verdict for people's own A/B tests, which currently count wins only.
+- An align check that also counts the times a person confirms the judge's answer.
 - Stronger or additional golden examples.
 - Accessibility and reduced-motion improvements.
 
