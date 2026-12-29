@@ -65,7 +65,7 @@ The four rubric criteria for the example task (summarizing a support ticket), wi
 - Your own A/B test uses an exact two-sided sign test on the wins, leaving out ties. If the two prompts are equally good, it names a winner at most 5% of the time in any one run (`node tests/own-verdict.js`). It needs at least 6 wins to 0, or 9 of 10.
 - It misses real improvements when there are few examples. A prompt that truly wins 80% of the time is named about 4 times in 10 with 10 examples, and about 8 in 10 with 20. "Too close to call" does not mean the two are equal.
 - Choose the number of examples before you run. Adding more until one side wins makes luck look like a result.
-- The judge is an AI model from the same family as the writer. Its agreement with people has not been measured here. The page's "align check" is only a count, and it leaves out the times you click the same answer the judge gave.
+- The judge is an AI model from the same family as the writer. Its agreement with people has not been measured here. The page's "align check" is only a count of the answers you confirmed or changed, and you see the judge's answer first, which can sway you.
 - On the wider framework: anchor any public efficiency claims on **token reduction** (precisely measurable), not specific energy figures, which vary too much by model and infrastructure to cite responsibly.
 
 ## Tech
@@ -84,7 +84,7 @@ The script stops if the hosted page has changed in a way it does not recognise.
 
 ## Contributing
 
-Ideas that would genuinely help: an align check that counts every human answer, and better golden sets. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Ideas that would genuinely help: a way to make your own call before seeing the judge's, and better golden sets. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## License
 

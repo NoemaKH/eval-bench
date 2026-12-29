@@ -52,6 +52,17 @@ const page = async (n, bWins, key) => {
   await tick(200);
   for (let k = 0; k < 6; k++) { [...q.doc.querySelectorAll('button')].filter(b => b.textContent.trim() === 'A')[k]?.click(); await tick(40); }
   const at = q.text(); ok('align check shows the count', at.includes('Align check:') && at.includes('0 of 6'));
+  // 5. Confirming the judge counts as agreement; changing it counts as disagreement; a second tap replaces the first
+  const z = await page(6, 6, 'test-key'); z.btn('Run the A/B eval').click();
+  for (let k = 0; k < 60 && !z.text().includes('Run receipt'); k++) await tick(60);
+  await tick(200);
+  const tap = async (l, k) => { [...z.doc.querySelectorAll('button')].filter(b => b.textContent.trim() === l)[k].click(); await tick(40); };
+  ok('no calls, no align check', !z.text().includes('Align check:'));
+  for (const k of [0, 1, 2]) await tap('B', k);
+  ok('three confirmations: 3 of 3', z.text().includes('on 3 of 3 this run') && z.text().includes('you agreed'));
+  await tap('A', 3); ok('one change: 3 of 4', z.text().includes('on 3 of 4 this run'));
+  await tap('B', 3); ok('changed back: 4 of 4', z.text().includes('on 4 of 4 this run') && !z.text().includes('human-corrected'));
+  ok('saved with the run', JSON.parse(z.d.window.localStorage.getItem('evalbench.yourtask.history'))[0].align.m === 4);
   ok('no trust promise anywhere', at.includes('not proof the judge can work without you') && !/trust threshold/i.test(html));
   done();
 })();

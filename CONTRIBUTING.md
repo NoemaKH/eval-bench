@@ -10,7 +10,7 @@ Thanks for considering a contribution. This project values clarity over cleverne
 
 ## Good first contributions
 
-- An align check that also counts the times a person confirms the judge's answer.
+- A way for people to make their own call before they see the judge's answer.
 - Stronger or additional golden examples.
 - Accessibility and reduced-motion improvements.
 

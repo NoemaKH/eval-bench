@@ -740,7 +740,7 @@ function LiveView({task,onBack,onExam}){
   // Fingerprint of the example set, so run-to-run deltas know when they're comparing like with like
   const exSig=(exs)=>{let h=5381;const s=exs.map(e=>e.src+''+e.ref).join('');for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h;};
   // Judge-vs-human agreement: judge's ORIGINAL call vs the human signal (blind exam pick, or an override)
-  const alignOf=(rows)=>{let m=0,tot=0;rows.forEach(r=>{const judge=r.origVerdict!==undefined?r.origVerdict:r.verdict;const human=r.overridden?r.verdict:r.humanPick;if(human){tot++;if(judge===human)m++;}});return{m,tot};};
+  const alignOf=(rows)=>{let m=0,tot=0;rows.forEach(r=>{const judge=r.origVerdict!==undefined?r.origVerdict:r.verdict;const human=r.humanCall||r.humanPick;if(human){tot++;if(judge===human)m++;}});return{m,tot};};
 
   // Take it with you: promptfoo interop (the graduation path) + whole-setup JSON round-trip
   const dl=(name,content,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href);};
@@ -928,7 +928,7 @@ function LiveView({task,onBack,onExam}){
   // compounds: it's written back into this run's history entry and its align record
   const overrideRow=(i,v)=>setResult(res=>{
     if(!res)return res;
-    const rows=res.rows.map((r,j)=>j===i?{...r,verdict:v,overridden:r.origVerdict!==undefined?r.origVerdict!==v:r.verdict!==v,origVerdict:r.origVerdict!==undefined?r.origVerdict:r.verdict}:r);
+    const rows=res.rows.map((r,j)=>j===i?{...r,verdict:v,humanCall:v,overridden:r.origVerdict!==undefined?r.origVerdict!==v:r.verdict!==v,origVerdict:r.origVerdict!==undefined?r.origVerdict:r.verdict}:r);
     const a=rows.filter(r=>r.verdict==='A').length,b=rows.filter(r=>r.verdict==='B').length,t=rows.filter(r=>r.verdict==='tie').length;
     try{const h=loadHist();const k=h.findIndex(e=>e.at===res.at);if(k>=0){h[k]={...h[k],a,b,t,align:alignOf(rows),corrected:true};localStorage.setItem(HIST_KEY,JSON.stringify(h));}}catch{}
     return {...res,rows,a,b,t};
@@ -1162,9 +1162,10 @@ function LiveView({task,onBack,onExam}){
           ${(r.chkA||[]).map((c,k)=>{const cb=(r.chkB||[])[k];const anyFail=!c.pass||(cb&&!cb.pass);return html`<span key=${k} style=${{fontFamily:"'JetBrains Mono',ui-monospace,monospace",fontSize:'10px',fontWeight:600,padding:'1px 8px',borderRadius:'99px',border:'1px solid '+(anyFail?'#D4BB72':'var(--line)'),background:anyFail?'var(--amber-wash)':'var(--panel)',color:anyFail?'#8A6A1E':'var(--ink-soft)'}}>${c.label} — A ${c.pass?'✓':'✗'}${cb?` · B ${cb.pass?'✓':'✗'}`:''}</span>`;})}
         </div>`}
         <div style=${{display:'flex',alignItems:'center',gap:'6px',marginTop:'7px',flexWrap:'wrap'}}>
-          <span style=${{fontSize:'10.5px',color:'var(--ink-soft)'}}>Disagree with the judge? Count it for:</span>
+          <span style=${{fontSize:'10.5px',color:'var(--ink-soft)'}}>Your call (tap one, even if you agree):</span>
           ${['A','B','tie'].map(v=>html`<button key=${v} onClick=${()=>overrideRow(i,v)} aria-pressed=${r.verdict===v} style=${{padding:'2px 9px',borderRadius:'99px',fontSize:'10.5px',fontWeight:700,cursor:'pointer',fontFamily:"'JetBrains Mono',ui-monospace,monospace",border:'1px solid '+(r.verdict===v?'var(--signal)':'var(--line)'),background:r.verdict===v?'var(--signal-wash)':'var(--panel)',color:r.verdict===v?'var(--signal)':'var(--ink-mute)'}}>${v}</button>`)}
           ${r.overridden&&html`<span style=${{fontSize:'10px',fontWeight:700,letterSpacing:'.04em',textTransform:'uppercase',color:'#8A6A1E'}}>human-corrected</span>`}
+          ${r.humanCall&&!r.overridden&&html`<span style=${{fontSize:'10px',fontWeight:700,letterSpacing:'.04em',textTransform:'uppercase',color:'var(--signal)'}}>you agreed</span>`}
         </div>
       </div>`)}
       <div style=${{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'12px'}}>
