@@ -1,0 +1,7 @@
+{
+  "name": "eval-bench-tests",
+  "private": true,
+  "description": "Tests only. The Eval Bench itself has no dependencies and no build.",
+  "scripts": { "test": "node tests/verdict.js && node tests/standalone.js && node tests/smoke.js && node tests/liverun.js" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}
